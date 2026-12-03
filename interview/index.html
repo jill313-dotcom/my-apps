@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="面试">
+<link rel="apple-touch-icon" href="icon.png">
+<title>面试汇总</title>
+<style>
+/* VOICE: 冷静、有条理的备考本，像面试前翻的小抄
+   IDEA: 一叠题卡——越常被问的越靠前，背面写着自己的回答
+   PICTURE: 高频题排行（次数条）+ 可翻面的练习卡
+   COLOUR and TYPE: 浅灰紫底、墨紫、靛紫主色、琥珀色“已准备”星；系统中文字体
+   LAYOUT: 手机单栏：下一场面试 → 四个标签页 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff0f6,#1f121a);--card:light-dark(#fff,#1c1a2e);--ink:light-dark(#1d1b3a,#ebe9f7);--mute:light-dark(#7d5568,#c4a3b4);
+--line:light-dark(#f8d6e3,#3a2532);--pri:light-dark(#2a6aa8,#9ccfff);--pri2:light-dark(#e6f3ff,#1d2a3a);--fill:light-dark(#bde0fe,#2b4a66);--on:light-dark(#163452,#e6f3ff);--star:light-dark(#d99100,#ffc247);
+--g:light-dark(#21804f,#5fcf92);--gb:light-dark(#e6f4ec,#163325);--r:light-dark(#c13b33,#ff7d73);--rb:light-dark(#fbe7e5,#3d1c1a);--yb:light-dark(#fff4d6,#3a2f12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.hide{display:none!important}
+#app{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 40px) max(16px,env(safe-area-inset-left))}
+.next{display:block;width:100%;text-align:center;background:light-dark(#dcefff,#22384d);color:var(--on);border-radius:18px;padding:14px}
+.next small{display:block;opacity:.8;font-size:12px}
+.next b{display:block;font-size:19px;margin:2px 0}
+.next .cd{display:inline-block;background:rgba(255,255,255,.55);border-radius:99px;padding:2px 12px;font-size:13px;font-weight:600}
+.tabs{display:flex;background:light-dark(#fce0ea,#3a2532);border-radius:12px;padding:3px;margin:12px 0}
+.tabs button{flex:1;min-height:40px;border-radius:9px;font-size:14px;color:light-dark(#6d3a52,#c4a3b4)}
+.tabs button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.fsep{flex-basis:100%;height:0}.flt{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px}
+.flt button{font-size:13px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);min-height:34px}
+.flt button.on{background:var(--fill);color:var(--on);border-color:var(--fill);font-weight:600}
+.sum{text-align:center;font-size:13px;color:var(--mute);margin:0 0 10px}
+.q{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:7px}
+.q .n{flex:none;width:42px;text-align:center}
+.q .n b{display:block;font-size:20px;line-height:1;color:var(--pri)}
+.q .n small{font-size:11px;color:var(--mute)}
+.q .tx{flex:1}
+.q .tx b{display:block;font-size:15px;font-weight:600;line-height:1.35}
+.bar{height:5px;border-radius:3px;background:light-dark(#f1f1f4,#2a2a33);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--fill);border-radius:2px}
+.cos{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.co{font-size:11px;padding:1px 7px;border-radius:6px;background:var(--pri2);color:var(--pri);white-space:nowrap}
+.co.pre{background:var(--yb);color:var(--star)}
+.st{flex:none;font-size:24px;color:var(--line);padding:8px 4px;margin:-8px -4px}.st.on{color:var(--star)}
+.cat{font-size:11px;color:var(--mute)}
+.iv{display:block;width:100%;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.iv .h{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.iv b{font-size:17px}
+.res{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--line);color:var(--mute)}
+.res.ok{background:var(--gb);color:var(--g)}.res.no{background:var(--rb);color:var(--r)}.res.wait{background:var(--yb);color:var(--star)}.res.prep{background:var(--pri2);color:var(--pri)}.res.ref{background:var(--yb);color:var(--star)}
+.iv .m{font-size:13px;color:var(--mute);margin-top:3px}
+.iv .tip{font-size:13px;margin-top:6px;background:var(--yb);border-radius:10px;padding:5px 9px;display:inline-block}
+.add{display:block;width:100%;min-height:48px;border-radius:14px;border:1.5px dashed #7fb6e8;background:rgba(255,255,255,.4);color:var(--pri);font-weight:600;margin-bottom:10px}
+/* practice */
+.card3{perspective:1000px;margin:6px 0 12px}
+.flip{position:relative;width:100%;min-height:300px;transition:transform .45s;transform-style:preserve-3d}
+.flip.on{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow-y:auto}
+.front{background:var(--fill);color:var(--on)}
+.front b{font-size:22px;line-height:1.4}
+.front small{opacity:.8;margin-top:12px;font-size:13px}
+.back{background:var(--card);border:1px solid var(--line);transform:rotateY(180deg);justify-content:flex-start;text-align:left;white-space:pre-wrap;font-size:15px}
+.back .em{color:var(--mute);text-align:center;margin:auto}
+@media(prefers-reduced-motion:reduce){.flip{transition:none}}
+.row{display:flex;gap:8px}
+.btn{flex:1;min-height:48px;border-radius:14px;background:var(--fill);color:var(--on);font-weight:700}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.dan{background:var(--rb);color:var(--r)}
+.rq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:7px}
+.rq b{display:block;font-size:15px;font-weight:600}
+.rq .a{font-size:14px;margin-top:4px;color:var(--ink)}.rq .a::before{content:"→ ";color:var(--pri);font-weight:700}
+.rq small{display:block;font-size:12px;color:var(--mute);margin-top:4px}
+.small{font-size:12px;color:var(--mute);text-align:center}
+/* sheet */
+#sh{position:fixed;inset:0;z-index:10;background:rgba(10,8,30,.45);display:flex;align-items:flex-end;justify-content:center}
+#sb{background:var(--bg);width:100%;max-width:720px;max-height:92dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:6px 16px calc(env(safe-area-inset-bottom) + 24px)}
+.sht{position:sticky;top:-6px;background:var(--bg);display:flex;align-items:center;gap:8px;padding:10px 0;z-index:2}.sht h3{flex:1;margin:0;text-align:center;font-size:17px;line-height:1.35}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--pri);flex:none}
+label.f{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+.t{display:block;width:100%;min-height:44px;margin-top:4px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+textarea.t{min-height:150px;line-height:1.55}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.orig{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-top:6px}
+.orig div{font-size:14px;padding:5px 0;border-bottom:1px solid var(--line)}.orig div:last-child{border:0}
+.orig span{font-size:11px;color:var(--pri);margin-right:6px;white-space:nowrap}
+.tg{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin-top:10px;font-weight:600}
+.tg.on{background:var(--yb);border-color:var(--star);color:var(--star)}
+.it{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.it span{flex:1}.it .co{flex:none}
+.it button{flex:none;width:32px;height:32px;color:var(--r);font-size:18px}
+h4{margin:16px 0 4px;font-size:14px;color:var(--mute);text-align:center}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acts .btn{flex:1 1 140px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20}
+</style>
+</head>
+<body>
+<div id="app">
+ <button class="next" id="next"></button>
+ <div class="tabs" id="tabs"><button data-tab="q">高频题</button><button data-tab="iv">面试记录</button><button data-tab="pr">练习</button><button data-tab="rv">我的反问</button></div>
+ <div id="main"></div>
+</div>
+<div id="sh" class="hide"><div id="sb" role="dialog" aria-modal="true"></div></div>
+<input type="file" id="fj" accept="application/json,.json,text/plain" class="hide">
+<script>
+{
+const CATS=['基础','动机','个人','韩国&语言','经历&能力','行业&专业','情景','反问'];
+const Q=(id,t,cat)=>({id,t,cat,ans:'',ready:0});
+const QS=[Q('self','自我介绍','基础'),Q('why_co','为什么申请我们公司？（지원동기）','动机'),Q('biz','了解我们公司/部门的业务吗？','动机'),
+Q('career','未来职业规划 / 毕业后的计划','动机'),Q('why_you','为什么一定要选你？','动机'),Q('strength','优点和缺点 / 性格','个人'),Q('others','别人怎么评价你？','个人'),
+Q('home','家乡在哪里？','个人'),Q('family','家人在韩国吗？和父母分开多久了？','个人'),Q('why_kr','为什么来韩国上学 / 想在韩国工作？（不回中国、不去香港）','韩国&语言'),
+Q('when_kr','什么时候来韩国的？来了几年？','韩国&语言'),Q('lang','语言能力（韩语读写、英语vs韩语、三语排序、怎么学的）','韩国&语言'),
+Q('exp','相关经历（实习、打工、创业、能做好的事）','经历&能力'),Q('problem','以前遇到问题是怎么解决的？','经历&能力'),Q('office','PPT / Excel / Canva 等办公软件','经历&能力'),
+Q('resume','简历细节追问（自我介绍书是自己写的吗等）','经历&能力'),Q('gpa','GPA 是怎么保持这么好的？','经历&能力'),
+Q('industry_why','为什么选这个行业？（咨询 / fintech / 投行）','行业&专业'),Q('industry_view','行业理解（金融的局限、fintech趋势、VC做什么、关注领域）','行业&专业'),
+Q('ai','AI 相关（DeepSeek vs ChatGPT、中国AI发展）','行业&专业'),Q('acct','会计 / 财务报表 / 经营和经济的区别','行业&专业'),Q('dart','DART 系统用过吗？','行业&专业'),
+Q('stress','压力大 / 重复性工作能接受吗？','情景'),Q('market','情景题：如何做市场调查？','情景'),Q('deadline','情景题：截止日是明天，今天做不完怎么办？','情景'),
+Q('reverse','有什么想问我们的？','反问')];
+const I=(t,q)=>({t,q});
+const IVS=[
+{id:'dsc',n:'DSC인베스트먼트',role:'VC · 경영기획본부',date:'',fmt:'约20分钟',res:'ref',tip:'看公司新闻和 DART 사업보고서；和其他VC的区别：子公司 AC 슈미트（更早期投资）、做ERP系统的 똑똑',
+ note:'仅供参考：内部人给的预计问题，不是真实面试记录',items:[I('자기소개（지원동기 포함）','self'),I('VC가 뭔지, 어떤 업무를 하는지（LP 출자 → 펀드 결성 → 스타트업 투자）','industry_view'),I('왜 DSC인베스트먼트에 지원했는지','why_co'),I('지원 부서（경영기획본부）의 업무를 아는지','biz'),I('관련 업무 경험 / 잘할 수 있는 일','exp'),I('장단점 → 업무와 연결','strength'),I('궁금한 점','reverse')],mine:[]},
+{id:'hd',n:'hire diversity',role:'',date:'2026.08',fmt:'30分钟 · 2对2',res:'ok',tip:'',note:'没问哪年来韩国的；没说我韩语好',
+ items:[I('自我介绍','self'),I('为什么申请我们公司？','why_co'),I('了解有哪些业务？','biz'),I('优点缺点是什么？','strength'),I('为什么一定选你','why_you'),I('以前办材料的时候如何解决问题？','problem'),I('未来职业发展？','career'),I('别人怎么评价我','others'),I('情景题：如何做市场调查','market'),I('情景题：截止日是第二天，当天工作没办法完成怎么办','deadline'),I('有什么想提问的','reverse')],mine:[]},
+{id:'gop',n:'global open partners',role:'咨询',date:'2026.05',fmt:'30分钟 · 2对5（面试者5人）',res:'no',tip:'',note:'',
+ items:[I('自我介绍','self'),I('为什么选择咨询行业','industry_why'),I('为什么选择我们公司','why_co'),I('自己的优点和缺点','strength'),I('有什么想提问的问题','reverse')],
+ mine:[{q:'将会负责的 project 有哪些？',a:''},{q:'现在团队的难点是什么？',a:''}]},
+{id:'credos',n:'credos partners',role:'私募 + fintech',date:'2025.08',fmt:'20分钟 · 1对1 · 代表面试',res:'no',tip:'挖简历细节，每个点都要说得出来（比如公式推导）',note:'',
+ items:[I('为什么申请公司','why_co'),I('为什么不去香港上学','why_kr'),I('为什么想在韩国工作','why_kr'),I('为什么不回中国工作','why_kr'),I('中国金融的局限是什么','industry_view'),I('什么时候来的韩国','when_kr'),I('毕业以后想在具体哪个领域工作','career'),I('GPA保持得这么好是怎么做到的','gpa'),I('三种语言分别排序自己的熟练程度','lang'),I('传统金融的局限是什么（英）','industry_view'),I('投行和fintech为什么选fintech（英）','industry_why'),I('为什么觉得fintech是未来发展趋势，优点？（英）','industry_view'),I('投行的局限是什么（英）','industry_view'),I('韩语是怎么学的（英）','lang'),I('故乡是哪里（中）','home'),I('平时用什么语言写report','lang'),I('做过ppt吗','office'),I('excel、word、ppt哪个用得最好？','office'),I('这是第一个实习吗','exp'),I('（反问环节）','reverse')],
+ mine:[{q:'모든 업무 중에서 가장 성취감 느끼던 일은 무엇인가요?',a:'团队成员一起学习的时候'},{q:'이 업계에서 더 잘 성장할 수 있는 사람은 어떤 사람이라고 생각하시나요?',a:'仔细的性格和不断挑战的精神'},{q:'이 직무에서 가장 중요한 핵심 역량은 무엇이라고 생각하시나요?',a:'仔细 + MS Office 用得好'}]},
+{id:'mirae',n:'미래에셋',role:'VC',date:'2025.06',fmt:'30分钟 · 4对1（室长+组长+职员）＋12分钟笔试：翻译2题+会计2题',res:'no',tip:'自我介绍要熟练；提前准备笔试',note:'来韩国几年了：女面试官觉得不流畅，男面试官说有语言天赋、语言太好了；有一位全程没提问',
+ items:[I('自我介绍','self'),I('来韩国几年了','when_kr'),I('有家人在韩国吗','family'),I('知道业务是干什么的吗','biz'),I('韩语写和读能行吗？','lang'),I('英语更好还是韩语更好？','lang'),I('学校的课程都是韩语听的吗','lang'),I('有打工经历吗','exp'),I('为什么想在韩国工作','why_kr'),I('喜欢韩国吗','why_kr'),I('为什么来韩国上学','why_kr'),I('毕业以后计划是什么','career'),I('最终想去的职位是什么','career'),I('用过DeepSeek吗','ai'),I('DeepSeek和ChatGPT区别','ai'),I('对中国AI发展怎么看','ai'),I('VC行业对哪个领域关注','industry_view'),I('Canva是什么','office'),I('平时做很多PPT吗','office'),I('自我介绍书是自己写的吗','resume'),I('创业经历','exp'),I('和父母分开三年了吗','family'),I('家乡在哪','home'),I('（反问环节）','reverse')],
+ mine:[{q:'什么样的人可以长久发展？',a:'仔细的性格'}]},
+{id:'kli',n:'上市公司协会',role:'공기업',date:'2025.02',fmt:'40分钟 · 3对2',res:'no',tip:'一定要穿正装',note:'',
+ items:[I('지원동기','why_co'),I('DART 시스템 써봤어요?','dart'),I('실제 업무에 대해 얼마나 알아요?','biz'),I('경영과 경제의 차이（原记录：경영 경제 자이）','acct'),I('반복적인 일 할 수 있어요?','stress'),I('未来就业规划','career'),I('성격','strength'),I('회계 지식：재무제표 어느 부분을 봐요?','acct'),I('压力大可以接受吗','stress'),I('（反问环节）','reverse')],
+ mine:[{q:'除了 DART 系统，还会用到哪些工具？',a:''}]}];
+const DEF={ver:2,qs:QS,ivs:IVS,tab:'q',flt:'全部',pf:'hi'};
+let S=JSON.parse(JSON.stringify(DEF)),cur=null,pr={i:0,list:[],flip:false};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),1800)}
+let db=null;
+function idb(){return new Promise(res=>{try{const r=indexedDB.open('iv-app',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
+function load(){return new Promise(res=>{if(!db)return res();try{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>{if(q.result&&q.result.qs)S=q.result;res()};q.onerror=()=>res()}catch(e){res()}})}
+function save(){try{if(db)db.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(S)),'state')}catch(e){}}
+const RES={ok:['录取','ok'],no:['未录取','no'],wait:['等结果','wait'],prep:['准备中','prep'],ref:['仅供参考','ref'],'':['结果未记','']};
+const done=iv=>iv.res!=='prep'&&iv.res!=='ref';
+const tag=iv=>iv.res==='ref'?' 仅供参考':iv.res==='prep'?' 准备中':'';
+const dkey=iv=>{if(iv.res==='ref')return'0';const m=String(iv.date||'').match(/(\d{4})\D?(\d{1,2})?\D?(\d{1,2})?/);return m?m[1]+String(m[2]||0).padStart(2,'0')+String(m[3]||0).padStart(2,'0'):(iv.res==='prep'?'99999999':'1')};
+const byDate=(a,b)=>dkey(b).localeCompare(dkey(a));
+const fmtD=s=>String(s||'').replace(/-/g,'.');
+function stats(){const m={};for(const q of S.qs)m[q.id]={n:0,pre:0,cos:[]};
+ for(const iv of S.ivs){const seen=new Set(iv.items.map(i=>i.q));for(const id of seen){if(!m[id])continue;if(done(iv)){m[id].n++;m[id].cos.push(iv)}else{m[id].pre++;m[id].cos.push(iv)}}}return m}
+const nDone=()=>S.ivs.filter(done).length;
+const today=()=>{const t=new Date();t.setHours(0,0,0,0);return t};
+const pd=s=>{const m=String(s||'').match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
+function renderNext(){const up=S.ivs.filter(iv=>iv.res==='prep').sort((a,b)=>dkey(a).localeCompare(dkey(b)))[0];const el=$('#next');
+ if(!up){el.innerHTML='<small>下一场面试</small><b>还没有安排</b><span class="cd">＋ 添加一场</span>';el.dataset.id='';return}
+ el.dataset.id=up.id;let cd='日期未定 · 点这里设置';const d=pd(up.date);if(d){const n=Math.round((d-today())/864e5);cd=n>0?`还有 ${n} 天 · ${d.getMonth()+1}/${d.getDate()}`:n===0?'就是今天！加油':`${-n} 天前`}
+ el.innerHTML=`<small>下一场面试</small><b>${esc(up.n)}</b><span class="cd">${cd}</span>`}
+function render(){renderNext();document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
+ ({q:rQ,iv:rIV,pr:rPR,rv:rRV})[S.tab]()}
+function rQ(){const m=stats(),N=nDone();const ready=S.qs.filter(q=>q.ready&&q.id!=='reverse').length,tot=S.qs.filter(q=>q.id!=='reverse'&&q.cat!=='反问').length;let qs=S.qs.filter(q=>q.id!=='reverse'&&q.cat!=='反问');
+ if(S.flt==='☆ 还没准备的')qs=qs.filter(q=>!q.ready);else if(S.flt==='★ 已准备')qs=qs.filter(q=>q.ready);else if(S.flt!=='全部'&&S.flt!=='★ 已准备')qs=qs.filter(q=>q.cat===S.flt);
+ qs.sort((a,b)=>(m[b.id].n-m[a.id].n)||(m[b.id].pre-m[a.id].pre));
+ 
+ $('#main').innerHTML=`<div class="flt">${[['全部',tot],['☆ 还没准备的',tot-ready],['★ 已准备',ready]].map(([c,n])=>`<button data-flt="${c}" class="${S.flt===c?'on':''}">${c} ${n}</button>`).join('')}<span class="fsep"></span>${CATS.filter(c=>c!=='反问').map(c=>`<button data-flt="${c}" class="${S.flt===c?'on':''}">${c}</button>`).join('')}</div>
+ <p class="sum">次数 = 在 ${N} 场真实面试里被问到几场 · 写好回答后点 ★ 标记已准备</p>
+ ${qs.map(q=>{const x=m[q.id];return`<button class="q" data-q="${q.id}"><div class="n"><b>${x.n}</b><small>次</small></div><div class="tx"><span class="cat">${esc(q.cat)}</span><b>${esc(q.t)}</b><div class="bar"><i style="width:${N?x.n/N*100:0}%"></i></div><div class="cos">${x.cos.map(iv=>`<span class="co${done(iv)?'':' pre'}">${esc(iv.n)}${tag(iv)}</span>`).join('')}</div></div><span class="st${q.ready?' on':''}" data-star="${q.id}" role="button" aria-label="标记已准备">★</span></button>`}).join('')}
+ <button class="add" data-act="newq">＋ 添加一类新问题</button>`}
+function rIV(){const ivs=S.ivs.slice().sort(byDate);
+ $('#main').innerHTML=`<button class="add" data-act="newiv">＋ 记录一场新面试</button>${ivs.map(iv=>`<button class="iv" data-iv="${iv.id}"><div class="h"><b>${esc(iv.n)}</b><span class="res ${RES[iv.res||''][1]}">${RES[iv.res||''][0]}</span></div><div class="m">${esc([fmtD(iv.date),iv.role,iv.fmt].filter(Boolean).join(' · '))}</div><div class="m">${iv.items.length} 个问题${iv.mine.length?` · 我反问了 ${iv.mine.length} 个`:''}</div>${iv.tip?`<div class="tip">💡 ${esc(iv.tip)}</div>`:''}</button>`).join('')}`}
+function buildPr(){const m=stats();let l=S.qs.filter(q=>q.id!=='reverse');if(S.pf==='hi')l=l.filter(q=>m[q.id].n+m[q.id].pre>=2);else if(S.pf==='no')l=l.filter(q=>!q.ready);
+ for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}pr={i:0,list:l.map(q=>q.id),flip:false}}
+function rPR(){if(!pr.list.length)buildPr();const q=S.qs.find(x=>x.id===pr.list[pr.i]),m=stats();
+ $('#main').innerHTML=`<div class="flt">${[['hi','高频（≥2次）'],['no','还没准备的'],['all','全部']].map(([k,t])=>`<button data-pf="${k}" class="${S.pf===k?'on':''}">${t}</button>`).join('')}</div>
+ ${q?`<p class="sum">第 ${pr.i+1} / ${pr.list.length} 张 · 先自己说一遍，再点卡片翻面</p>
+ <div class="card3"><div class="flip${pr.flip?' on':''}" id="flip"><div class="face front"><b>${esc(q.t)}</b><small>被问过 ${m[q.id].n} 次 · ${esc(q.cat)}</small></div>
+ <div class="face back">${q.ans?esc(q.ans):'<div class="em">还没写回答<br>点下面“写回答”去准备</div>'}</div></div></div>
+ <div class="row"><button class="btn ghost" data-act="prprev">上一张</button><button class="btn ghost" data-act="prans">写回答</button><button class="btn" data-act="prnext">下一张</button></div>`:'<div class="small" style="padding:30px">这个范围里没有题了 🎉</div>'}`}
+function rRV(){let h='';const ivs=S.ivs.slice().sort(byDate);
+ for(const iv of ivs)for(const x of iv.mine)h+=`<div class="rq"><b>${esc(x.q)}</b>${x.a?`<div class="a">${esc(x.a)}</div>`:''}<small>${esc(iv.n)}${iv.date?' · '+esc(fmtD(iv.date)):''}</small></div>`;
+ $('#main').innerHTML=`<p class="sum">面试最后“有什么想问的”时可以用 · 在每场面试的记录里添加</p>${h||'<div class="small">还没有</div>'}`}
+/* sheets */
+function openSheet(h){$('#sb').innerHTML=h;$('#sh').classList.remove('hide');document.body.style.overflow='hidden';$('#sb').scrollTop=0}
+function closeSheet(){$('#sh').classList.add('hide');document.body.style.overflow='';cur=null}
+const head=t=>`<div class="sht"><span style="width:44px"></span><h3>${t}</h3><button class="ib" data-act="close" aria-label="关闭"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+function openQ(id){const q=S.qs.find(x=>x.id===id);cur={type:'q',id,ready:q.ready};let o='';
+ for(const iv of S.ivs.slice().sort(byDate))for(const it of iv.items)if(it.q===id)o+=`<div><span>${esc(iv.n)}${tag(iv)}</span>${esc(it.t)}</div>`;
+ openSheet(head(esc(q.t))+`<h4>每场面试里的原话</h4><div class="orig">${o||'<div class="small">还没有</div>'}</div>
+ <label class="f">我的回答（面试前练习用）<textarea class="t" id="qa" placeholder="写下要点或完整回答">${esc(q.ans)}</textarea></label>
+ <button class="tg${q.ready?' on':''}" data-act="ready">★ ${q.ready?'已准备好':'标记为已准备'}</button>
+ <div class="g2"><label class="f">问题名称<input class="t" id="qt" value="${esc(q.t)}"></label><label class="f">分类<select class="t" id="qc">${CATS.map(c=>`<option${c===q.cat?' selected':''}>${c}</option>`).join('')}</select></label></div>
+ <div class="acts"><button class="btn" data-act="saveq">保存</button></div>`)}
+function qOpts(sel){return`<option value="">— 新的一类问题 —</option>${S.qs.map(q=>`<option value="${q.id}"${q.id===sel?' selected':''}>${esc(q.t.length>22?q.t.slice(0,22)+'…':q.t)}</option>`).join('')}`}
+function openIV(id){const iv=id?S.ivs.find(x=>x.id===id):{id:uid(),n:'',role:'',date:'',fmt:'',res:'prep',tip:'',note:'',items:[],mine:[]};
+ cur={type:'iv',iv:JSON.parse(JSON.stringify(iv)),isNew:!id};drawIV()}
+function drawIV(){const iv=cur.iv;
+ openSheet(head(cur.isNew?'记录一场面试':esc(iv.n))+`<div class="g2"><label class="f">公司<input class="t" id="vn" value="${esc(iv.n)}"></label><label class="f">岗位 / 行业<input class="t" id="vr" value="${esc(iv.role)}"></label></div>
+ <div class="g2"><label class="f">日期<input class="t" id="vd" value="${esc(fmtD(iv.date))}" placeholder="2026.12.15" inputmode="decimal"></label><label class="f">结果<select class="t" id="vs">${Object.entries(RES).map(([k,[t]])=>`<option value="${k}"${(iv.res||'')===k?' selected':''}>${t}</option>`).join('')}</select></label></div>
+ <label class="f">形式（时长、几对几）<input class="t" id="vf" value="${esc(iv.fmt)}" placeholder="比如 30分钟 · 2对2"></label>
+ <label class="f">💡 下次要注意<input class="t" id="vt" value="${esc(iv.tip)}"></label>
+ <label class="f">备注 / 面试官反应<input class="t" id="vo" value="${esc(iv.note)}"></label>
+ <h4>被问到的问题（${iv.items.length}）</h4>
+ <div>${iv.items.map((it,i)=>{const q=S.qs.find(x=>x.id===it.q);return`<div class="it"><span>${esc(it.t)}</span>${q?`<span class="co">${esc(q.cat)}</span>`:''}<button data-delit="${i}" aria-label="删除">×</button></div>`}).join('')}</div>
+ <label class="f">添加问题（原话）<input class="t" id="nit" placeholder="面试官的原话"></label>
+ <label class="f">归到哪一类？（用来统计高频题）<select class="t" id="niq">${qOpts('')}</select></label>
+ <div class="acts"><button class="btn ghost" data-act="addit">＋ 加入这个问题</button></div>
+ <h4>我的反问（${iv.mine.length}）</h4>
+ <div>${iv.mine.map((x,i)=>`<div class="it"><span>${esc(x.q)}${x.a?`<br><small style="color:var(--mute)">→ ${esc(x.a)}</small>`:''}</span><button data-delmy="${i}" aria-label="删除">×</button></div>`).join('')}</div>
+ <div class="g2"><label class="f">我问的<input class="t" id="nmq"></label><label class="f">对方的回答<input class="t" id="nma"></label></div>
+ <div class="acts"><button class="btn ghost" data-act="addmy">＋ 加入反问</button></div>
+ <div class="acts"><button class="btn" data-act="saveiv">保存</button>${cur.isNew?'':'<button class="btn dan" data-act="deliv">删除这场</button>'}</div>`)}
+function grabIV(){const v=cur.iv;v.n=$('#vn').value.trim();v.role=$('#vr').value.trim();v.date=$('#vd').value.trim();v.res=$('#vs').value;v.fmt=$('#vf').value.trim();v.tip=$('#vt').value.trim();v.note=$('#vo').value.trim()}
+function importText(t){try{const d=JSON.parse(t);if(!d||!d.qs||!d.ivs)throw 0;S=d;save();closeSheet();pr.list=[];render();toast('导入成功')}catch(e){toast('内容不对，没能导入')}}
+let delArm=false;
+document.addEventListener('click',async e=>{
+ if(e.target.id==='sh'){closeSheet();return}
+ const stE=e.target.closest('[data-star]');if(stE){const q=S.qs.find(x=>x.id===stE.dataset.star);q.ready=q.ready?0:1;save();rQ();toast(q.ready?'★ 已准备':'取消了已准备');return}
+ const t=e.target.closest('button,#flip');if(!t)return;const d=t.dataset;
+ if(t.id==='flip'){pr.flip=!pr.flip;t.classList.toggle('on',pr.flip);return}
+ if(t.id==='next'){d.id?openIV(d.id):openIV(null);return}
+ if(d.tab){S.tab=d.tab;save();render();scrollTo(0,0);return}
+ if(d.flt){S.flt=d.flt;save();rQ();return}
+ if(d.pf){S.pf=d.pf;save();buildPr();rPR();return}
+ if(d.q){openQ(d.q);return}
+ if(d.iv){openIV(d.iv);return}
+ if(d.delit!=null){grabIV();cur.iv.items.splice(+d.delit,1);drawIV();return}
+ if(d.delmy!=null){grabIV();cur.iv.mine.splice(+d.delmy,1);drawIV();return}
+ const a=d.act;if(!a)return;
+ if(a==='close'){closeSheet();return}
+ if(a==='ready'){cur.ready=cur.ready?0:1;t.classList.toggle('on',!!cur.ready);t.textContent='★ '+(cur.ready?'已准备好':'标记为已准备');return}
+ if(a==='saveq'){const q=S.qs.find(x=>x.id===cur.id);q.ans=$('#qa').value;q.ready=cur.ready;q.t=$('#qt').value.trim()||q.t;q.cat=$('#qc').value;save();closeSheet();render();toast('已保存');return}
+ if(a==='newq'){const id=uid();S.qs.push({id,t:'新的问题',cat:'基础',ans:'',ready:0});save();openQ(id);return}
+ if(a==='newiv'){openIV(null);return}
+ if(a==='addit'){grabIV();const tx=$('#nit').value.trim();if(!tx){toast('先写问题原话');return}let qid=$('#niq').value;
+  if(!qid){qid=uid();S.qs.push({id:qid,t:tx,cat:'基础',ans:'',ready:0});save()}cur.iv.items.push({t:tx,q:qid});drawIV();$('#nit').focus();return}
+ if(a==='addmy'){grabIV();const q=$('#nmq').value.trim();if(!q)return;cur.iv.mine.push({q,a:$('#nma').value.trim()});drawIV();return}
+ if(a==='saveiv'){grabIV();const v=cur.iv;if(!v.n){toast('写一下公司名');return}const i=S.ivs.findIndex(x=>x.id===v.id);if(i>=0)S.ivs[i]=v;else S.ivs.push(v);save();closeSheet();pr.list=[];render();toast('已保存');return}
+ if(a==='deliv'){if(!delArm){delArm=true;t.textContent='再点一次确认删除';setTimeout(()=>{delArm=false;if(t.isConnected)t.textContent='删除这场'},3000);return}
+  delArm=false;S.ivs=S.ivs.filter(x=>x.id!==cur.iv.id);save();closeSheet();render();return}
+ if(a==='prnext'||a==='prprev'){if(!pr.list.length)return;pr.i=(pr.i+(a==='prnext'?1:-1)+pr.list.length)%pr.list.length;pr.flip=false;rPR();return}
+ if(a==='prans'){openQ(pr.list[pr.i]);return}
+ if(a==='bk'){openSheet(head('备份 / 换手机')+`<p class="small">数据只存在这台手机里。换手机、删图标之前，先导出一份。</p><div class="acts"><button class="btn" data-act="exp">导出全部数据</button><button class="btn ghost" data-act="imp">从文件导入</button></div><textarea class="t" id="bt" spellcheck="false" style="font-size:12px;min-height:110px;margin-top:10px"></textarea><div class="acts"><button class="btn ghost" data-act="cp">复制</button><button class="btn ghost" data-act="ps">用粘贴的文字导入</button></div>`);$('#bt').value=JSON.stringify(S);return}
+ if(a==='exp'){const txt=JSON.stringify(S),dt=new Date(),name=`面试备份-${dt.getFullYear()}-${dt.getMonth()+1}-${dt.getDate()}.json`;
+  try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(err){if(err&&err.name==='AbortError')return}
+  try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(err){toast('请用下面的“复制”')}return}
+ if(a==='imp'){$('#fj').value='';$('#fj').click();return}
+ if(a==='cp'){try{await navigator.clipboard.writeText($('#bt').value);toast('已复制')}catch(err){$('#bt').select();toast('已选中，长按复制')}return}
+ if(a==='ps'){importText($('#bt').value);return}
+});
+$('#fj').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(f)});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+idb().then(load).then(()=>{if(S.ver!==2){const old=S;S=JSON.parse(JSON.stringify(DEF));for(const q of S.qs){const o=(old.qs||[]).find(x=>x.id===q.id);if(o){q.ans=o.ans;q.ready=o.ready}}save()}render();const f=document.createElement('p');f.className='small';f.style.marginTop='24px';f.innerHTML='<button data-act="bk" style="color:var(--pri);min-height:36px">备份 / 换手机</button>';$('#app').append(f)});
+}
+</script>
+</body>
+</html>

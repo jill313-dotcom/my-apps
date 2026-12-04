@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="库存">
+<link rel="apple-touch-icon" href="icon.png">
+<title>我的库存</title>
+<style>
+/* VOICE: 梳妆台抽屉清单，干净、一眼看清还剩多少
+   IDEA: 化妆台上的小盘子——每样东西一张卡，数量用 − / + 直接改
+   PICTURE: 顶部三个数字（种类、件数、总价），下面按分类的卡片
+   COLOUR and TYPE: 香槟裸色底、白卡片、玫瑰木色点缀；系统中文字体，数字等宽
+   LAYOUT: 手机单栏：总数 → 分类筛选 → 卡片列表 → 用完了 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffafb,#1a1214);--card:light-dark(#fff,#221c17);--ink:light-dark(#3b2a2e,#f1e8e4);--mute:light-dark(#8a7a76,#b3a39d);
+--line:light-dark(#f7e4e9,#3a2a2e);--pri:light-dark(#a8546a,#e597ab);--fill:light-dark(#f4e3e6,#3a2228);--deep:light-dark(#3b2a2e,#2a1d20);
+--warn:light-dark(#b07800,#f2c14e);--wb:light-dark(#fff4d6,#3a2f12);--r:light-dark(#c13b33,#ff7d73);--rb:light-dark(#fde8e6,#3d1c1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Apple SD Gothic Neo",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.hide{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 90px) max(16px,env(safe-area-inset-left))}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr);align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 10px;text-align:center}
+.sum b{display:block;font-size:24px;line-height:1.2;font-weight:700}.sum small{font-size:12px;color:var(--mute)}.sum .tot{border-left:1px solid var(--line)}.sum .tot b{font-size:36px;font-weight:900;color:var(--r);letter-spacing:-.01em}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 4px;padding:0 16px 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:36px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;white-space:nowrap}
+.chips button.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
+.grp{font-size:13px;font-weight:700;color:var(--mute);text-align:center;margin:16px 0 6px}
+.it{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 10px 10px 10px;margin-bottom:8px}
+.it.zero{opacity:.55}
+.ph{flex:none;width:64px;height:64px;border-radius:12px;background:var(--bg);display:grid;place-items:center;overflow:hidden;color:var(--mute);font-size:20px;border:1px dashed var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.info{flex:1;text-align:left}
+.info .br{font-size:15px;font-weight:800;line-height:1.25}
+.info .nm{font-size:14px;line-height:1.35}
+.info .pr{font-size:12px;color:var(--mute);margin-top:2px}
+.it{position:relative}.it.mk{background:light-dark(#fff0f0,#3a1a1c);border:2px solid var(--r)}.it.mk .br{color:var(--r)}
+.mkl{position:absolute;top:-11px;left:14px;background:var(--r);color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:1px 8px;letter-spacing:.02em}
+.it.mk{margin-top:14px}.np{color:var(--r);font-weight:700}
+.fl{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:1px}
+.fl.w{background:var(--wb);color:var(--warn)}.fl.i{background:var(--rb);color:var(--r)}
+.qty{flex:none;display:flex;align-items:center;gap:2px;background:var(--bg);border-radius:12px;padding:3px}
+.qty button{width:36px;height:36px;border-radius:9px;font-size:20px;color:var(--pri);font-weight:700}
+.qty button:active{background:var(--fill)}
+.qty b{min-width:30px;text-align:center;font-size:18px}
+.add{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));min-height:52px;padding:0 28px;border-radius:99px;background:var(--pri);color:#fff;font-weight:700;font-size:16px;box-shadow:0 6px 18px rgba(120,40,60,.25);z-index:4}
+.empty{text-align:center;color:var(--mute);font-size:14px;padding:30px 10px}
+.small{font-size:12px;color:var(--mute);text-align:center}
+.lnk{color:var(--pri);font-size:13px;min-height:36px;padding:0 10px}
+#sh{position:fixed;inset:0;z-index:10;background:rgba(40,20,25,.45);display:flex;align-items:flex-end;justify-content:center}
+#sb{background:var(--bg);width:100%;max-width:720px;max-height:92dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:6px 16px calc(env(safe-area-inset-bottom) + 24px)}
+.sht{display:flex;align-items:center;gap:8px;padding:10px 0}.sht h3{flex:1;margin:0;text-align:center;font-size:17px}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--pri);flex:none}
+label.f{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+.t{display:block;width:100%;min-height:44px;margin-top:4px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.cpick .plus{min-width:48px;font-size:18px;color:var(--pri);border-style:dashed;background:transparent}
+.nc{display:flex;gap:6px;width:100%}.nc .t{margin:0;flex:1}.nc .btn{flex:none;min-height:44px;padding:0 14px}
+.mkt{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;margin-top:12px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.mkt.on{border:2px solid var(--r);background:light-dark(#fff0f0,#3a1a1c);color:var(--r)}
+.sw{width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;transition:background .2s}.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.mkt.on .sw{background:var(--r)}.mkt.on .sw::after{transform:translateX(20px)}
+.cpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cpick button{min-height:38px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.cpick button.on{background:var(--fill);border:2px solid var(--pri);color:var(--pri);font-weight:700}
+.bigph{display:grid;place-items:center;width:100%;height:180px;border-radius:14px;overflow:hidden;background:var(--card);border:1px dashed var(--line);color:var(--mute);margin-top:4px}
+.bigph img{width:100%;height:100%;object-fit:contain}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{flex:1 1 130px;min-height:48px;border-radius:14px;background:var(--pri);color:#fff;font-weight:700}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.dan{background:var(--rb);color:var(--r)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<button class="add" id="addBtn">＋ 添加</button>
+<div id="sh" class="hide"><div id="sb" role="dialog" aria-modal="true"></div></div>
+<input type="file" id="fi" accept="image/*" class="hide">
+<input type="file" id="fj" accept="application/json,.json,text/plain" class="hide">
+<script>
+{
+const BASE=['腮红','眼影','底妆','防晒','工具'];let CATS=BASE.slice();
+const I=(brand,name,qty,price,cat,mark)=>({id:Math.random().toString(36).slice(2,10),brand,name,qty,price:price??null,cat,mark:!!mark,markText:'',note:'',photo:''});
+const DEF={ver:3,cf:'全部',cats:BASE.concat(['其他']),items:[
+ I('addiction','腮红 014M',1,null,'腮红'),
+ I('mimosa','',12,null,'其他',1),
+ I('lunasol','眼影 N08',2,null,'眼影',1),
+ I('','眼下散粉',4,null,'底妆',1),
+ I('laura','睫毛夹',1,193,'工具'),
+ I('addiction','防晒',1,null,'防晒'),
+ I('courcelles','妆前乳 30ml',1,null,'底妆'),
+ I('three','腮红 01',1,163,'腮红'),I('three','腮红 04',1,163,'腮红'),
+ I('paul & joe','腮红 01',1,95,'腮红'),I('paul & joe','腮红 07',3,95,'腮红')]};
+let S=JSON.parse(JSON.stringify(DEF)),ed=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=x=>{const n=parseFloat(String(x??'').replace(/,/g,''));return isFinite(n)?n:null};
+const money=n=>Math.round(n).toLocaleString('en-US');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),1600)}
+let db=null;
+function idb(){return new Promise(res=>{try{const r=indexedDB.open('stock-app',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
+function load(){return new Promise(res=>{if(!db)return res();try{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>{if(q.result&&q.result.items)S=q.result;res()};q.onerror=()=>res()}catch(e){res()}})}
+function save(){try{if(db)db.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(S)),'state')}catch(e){}}
+function itemH(x){return`<div class="it${x.qty<=0?' zero':''}${x.mark?' mk':''}">${x.mark?`<span class="mkl">${x.markText?'★ '+esc(x.markText):'★'}</span>`:''}<button class="ph" data-edit="${x.id}" aria-label="编辑">${x.photo?`<img src="${x.photo}" alt="">`:'＋'}</button>
+ <button class="info" data-edit="${x.id}"><div class="br">${esc(x.brand||x.name)}</div>${x.brand&&x.name?`<div class="nm">${esc(x.name)}</div>`:''}<div class="pr">${x.price!=null?`单价 ${money(x.price)}${x.qty>1?` · 小计 ${money(x.price*x.qty)}`:''}`:'<span class="np">还没填单价</span>'}${x.note?' · '+esc(x.note):''}</div></button>
+ <div class="qty"><button data-q="${x.id}|-1" aria-label="减一">−</button><b>${x.qty}</b><button data-q="${x.id}|1" aria-label="加一">＋</button></div></div>`}
+function render(){
+ const all=S.items,have=all.filter(x=>x.qty>0);
+ const kinds=have.length,pcs=have.reduce((a,x)=>a+x.qty,0),val=have.reduce((a,x)=>a+(x.price!=null?x.price*x.qty:0),0),noP=have.filter(x=>x.price==null).length;
+ const cats=['全部',...(all.some(x=>x.mark)?['★ 重点']:[]),...CATS.filter(c=>all.some(x=>x.cat===c))];
+ const cf=cats.includes(S.cf)?S.cf:'全部';
+ let list=cf==='全部'?all:cf==='★ 重点'?all.filter(x=>x.mark):all.filter(x=>x.cat===cf);
+ const live=list.filter(x=>x.qty>0),gone=list.filter(x=>x.qty<=0);
+ let body='';
+ if(cf==='全部'){for(const c of CATS){const g=live.filter(x=>x.cat===c);if(g.length)body+=`<div class="grp">${c} · ${g.reduce((a,x)=>a+x.qty,0)} 件</div>`+g.map(itemH).join('')}}
+ else body=live.map(itemH).join('');
+ if(!live.length)body='<div class="empty">这里还没有东西</div>';
+ if(gone.length)body+=`<div class="grp">用完了 · ${gone.length} 种</div>`+gone.map(itemH).join('');
+ $('#app').innerHTML=`<div class="sum"><div><b>${kinds}</b><small>种</small></div><div><b>${pcs}</b><small>件</small></div><div class="tot"><b>${money(val)}</b><small>总价${noP?` · ${noP}种未填`:''}</small></div></div>
+ <div class="chips">${cats.map(c=>`<button data-cf="${c}" class="${c===cf?'on':''}">${c}${c!=='全部'&&c!=='★ 重点'?' '+all.filter(x=>x.cat===c&&x.qty>0).length:''}</button>`).join('')}</div>
+ ${body}<p style="text-align:center;margin-top:18px"><button class="lnk" data-act="bk">备份 / 换手机</button></p>`}
+/* sheet */
+function openSheet(h){$('#sb').innerHTML=h;$('#sh').classList.remove('hide')}
+function closeSheet(){$('#sh').classList.add('hide');ed=null}
+const head=t=>`<div class="sht"><span style="width:44px"></span><h3>${t}</h3><button class="ib" data-x aria-label="关闭"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+function openEdit(id,keep){const x=keep||(id?S.items.find(i=>i.id===id):{id:uid(),brand:'',name:'',qty:0,price:null,cat:S.cf&&CATS.includes(S.cf)?S.cf:CATS[0],mark:false,markText:'',note:'',photo:''});ed=keep||JSON.parse(JSON.stringify(x));if(!keep)ed._new=!id;
+ openSheet(head(ed._new?'添加':'修改')+`<button class="bigph" data-act="photo">${ed.photo?`<img src="${ed.photo}" alt="">`:'点这里加照片（可不加）'}</button>
+ <div class="g2"><label class="f">品牌<input class="t" id="eb" value="${esc(ed.brand)}" placeholder="three"></label><label class="f">名称 / 色号<input class="t" id="en" value="${esc(ed.name)}" placeholder="腮红 01"></label></div>
+ <label class="f">分类</label><div class="cpick" id="cp">${catChips()}</div>
+ <div class="g2"><label class="f">数量 <b style="color:var(--r)">*</b><input class="t" id="eq" inputmode="numeric" value="${ed._new?'':ed.qty}" placeholder="必填"></label><label class="f">单价 <b style="color:var(--r)">*</b><input class="t" id="ep" inputmode="decimal" value="${ed.price??''}" placeholder="必填"></label></div>
+ <button class="mkt${ed.mark?' on':''}" data-act="mark"><span>重点标注</span><i class="sw"></i></button>
+ <label class="f${ed.mark?'':' hide'}" id="mkw">标注文字（可不填，默认只显示 ★）<input class="t" id="mx" value="${esc(ed.markText||'')}" placeholder="比如 别再买 / 快过期 / 先用这个"></label>
+ <label class="f">备注<input class="t" id="eo" value="${esc(ed.note)}" placeholder="比如 买的地方、过期日"></label>
+ <div class="acts"><button class="btn" data-act="save">保存</button>${ed._new?'':'<button class="btn dan" data-act="del">删除</button>'}</div>`)}
+function catChips(){return CATS.map(c=>`<button data-cat="${esc(c)}" class="${ed.cat===c?'on':''}">${esc(c)}</button>`).join('')+'<button class="plus" data-act="newcat" aria-label="添加分类">＋</button>'}
+function grab(){ed.brand=$('#eb').value.trim();ed.name=$('#en').value.trim();ed._qraw=$('#eq').value.trim();ed.qty=Math.max(0,Math.round(num(ed._qraw)??0));ed.price=num($('#ep').value);ed.note=$('#eo').value.trim();const m=$('#mx');if(m)ed.markText=m.value.trim()}
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=u})}
+$('#fi').addEventListener('change',async e=>{const f=e.target.files[0];if(!f||!ed)return;try{grab();ed.photo=await shrink(f);openEdit(null,ed)}catch(err){toast('这张照片读不了')}});
+function importText(t){try{const d=JSON.parse(t);if(!d||!d.items)throw 0;S=d;S.cats=S.cats||BASE.concat([...new Set(S.items.map(x=>x.cat).filter(c=>c&&!BASE.includes(c)))]);CATS=S.cats;save();closeSheet();render();toast('导入成功')}catch(e){toast('内容不对，没能导入')}}
+$('#fj').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(f)});
+let delArm=false;
+$('#addBtn').addEventListener('click',()=>openEdit(null));
+document.addEventListener('click',async e=>{
+ if(e.target.id==='sh'){closeSheet();return}
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.x!=null){closeSheet();return}
+ if(d.cf){S.cf=d.cf;save();render();return}
+ if(d.q){const[id,n]=d.q.split('|');const x=S.items.find(i=>i.id===id);x.qty=Math.max(0,x.qty+ +n);save();render();if(x.qty===0)toast('用完了，移到最下面');return}
+ if(d.edit){openEdit(d.edit);return}
+ if(d.cat){ed.cat=d.cat;document.querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('on',b===t));return}
+ if(d.act==='newcat'){$('#cp').innerHTML=`<div class="nc"><input class="t" id="nci" placeholder="新分类，比如 香水" maxlength="10"><button class="btn" data-act="okcat">添加</button><button class="btn ghost" data-act="nocat">取消</button></div>`;$('#nci').focus();return}
+ if(d.act==='okcat'){const v=$('#nci').value.trim();if(!v){$('#nci').focus();return}if(!CATS.includes(v)){CATS.push(v);S.cats=CATS;save()}ed.cat=v;$('#cp').innerHTML=catChips();return}
+ if(d.act==='nocat'){$('#cp').innerHTML=catChips();return}
+ if(d.act==='mark'){ed.mark=!ed.mark;t.classList.toggle('on',ed.mark);$('#mkw').classList.toggle('hide',!ed.mark);return}
+ const a=d.act;if(!a)return;
+ if(a==='photo'){$('#fi').value='';$('#fi').click();return}
+ if(a==='save'){grab();if(!ed.brand&&!ed.name){toast('写一下品牌或名称');return}if(num(ed._qraw)==null){toast('数量必须填');$('#eq').focus();$('#eq').style.borderColor='var(--r)';return}delete ed._qraw;if(ed.price==null){toast('单价必须填');$('#ep').focus();$('#ep').style.borderColor='var(--r)';return}const n=ed._new;delete ed._new;const i=S.items.findIndex(x=>x.id===ed.id);if(i>=0)S.items[i]=ed;else S.items.push(ed);save();closeSheet();render();toast(n?'已添加':'已保存');return}
+ if(a==='del'){if(!delArm){delArm=true;t.textContent='再点一次确认删除';setTimeout(()=>{delArm=false;if(t.isConnected)t.textContent='删除'},3000);return}delArm=false;S.items=S.items.filter(x=>x.id!==ed.id);save();closeSheet();render();return}
+ if(a==='bk'){openSheet(head('备份 / 换手机')+`<p class="small">数据只存在这台手机里。换手机、删图标之前，先导出一份。</p><div class="acts"><button class="btn" data-act="exp">导出全部数据</button><button class="btn ghost" data-act="imp">从文件导入</button></div><textarea class="t" id="bt" spellcheck="false" style="font-size:12px;min-height:100px;margin-top:10px"></textarea><div class="acts"><button class="btn ghost" data-act="cp">复制</button><button class="btn ghost" data-act="ps">用粘贴的文字导入</button></div>`);$('#bt').value=JSON.stringify(S);return}
+ if(a==='exp'){const txt=JSON.stringify(S),dt=new Date(),name=`库存备份-${dt.getFullYear()}-${dt.getMonth()+1}-${dt.getDate()}.json`;
+  try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(err){if(err&&err.name==='AbortError')return}
+  try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(err){toast('请用下面的“复制”')}return}
+ if(a==='imp'){$('#fj').value='';$('#fj').click();return}
+ if(a==='cp'){try{await navigator.clipboard.writeText($('#bt').value);toast('已复制')}catch(err){$('#bt').select();toast('已选中，长按复制')}return}
+ if(a==='ps'){importText($('#bt').value);return}
+});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+idb().then(load).then(()=>{if(S.ver<2){for(const x of S.items){x.mark=!!(x.warn||x.imp);x.markText=x.markText||'';delete x.warn;delete x.imp}S.ver=2;if(S.cf==='⚠️ 标记')S.cf='全部';save()}if(!S.cats){S.cats=BASE.concat([...new Set(S.items.map(x=>x.cat).filter(c=>c&&!BASE.includes(c)))]);S.ver=3;save()}CATS=S.cats;render()});
+}
+</script>
+</body>
+</html>

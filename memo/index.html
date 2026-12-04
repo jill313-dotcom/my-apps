@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="备忘">
+<link rel="apple-touch-icon" href="icon.png">
+<title>我的备忘</title>
+<style>
+/* VOICE: 安静、清楚的个人看板，像贴在桌前的便签墙
+   IDEA: 一打开就是最重要的三件事：提醒自己的话、最近的考试、今天的计划
+   PICTURE: 深紫色警示语卡 + D-day 大数字 + 今日勾选清单，下面是板块格子
+   COLOUR and TYPE: 奶白底、白卡片、墨绿、浅绿点缀；系统中文字体
+   LAYOUT: 手机单栏：日期 → 警示语 → 考试 → 今日计划 → 板块格子 */
+:root{color-scheme:light dark;
+--bg:light-dark(#faf8f2,#121512);--card:light-dark(#fff,#1b201c);--ink:light-dark(#22302a,#e8eee9);--mute:light-dark(#6f7a72,#a3b0a7);
+--line:light-dark(#e8e4d8,#2b332d);--pri:light-dark(#4f7a5c,#8fc29c);--fill:light-dark(#e2ebdf,#25352a);--deep:light-dark(#2f4a3a,#24382b);
+--g:light-dark(#21804f,#5fcf92);--r:light-dark(#c13b33,#ff7d73);--rb:light-dark(#fde8e6,#3d1c1a);--y:light-dark(#b07800,#f2c14e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.hide{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 40px) max(16px,env(safe-area-inset-left))}
+.day{text-align:center;font-size:14px;color:var(--mute);font-weight:600;margin-bottom:8px}
+.motto{display:block;width:100%;background:var(--deep);color:#fff;border-radius:20px;padding:16px 18px;text-align:center}
+.motto b{display:block;font-size:20px;line-height:1.45;font-weight:700;text-wrap:balance}
+.motto small{display:block;font-size:11px;opacity:.6;margin-top:6px}
+.exam{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:10px;text-align:left}
+.exam .dd{flex:none;min-width:74px;text-align:center;background:var(--rb);color:var(--r);border-radius:14px;padding:6px 8px;font-weight:800;font-size:22px;line-height:1.1}
+.exam .dd small{display:block;font-size:11px;font-weight:600}
+.exam .dd.today{background:var(--rb);color:var(--r)}
+.exam .tx{flex:1}.exam .tx b{display:block;font-size:16px}.exam .tx small{color:var(--mute);font-size:13px}
+.exam .more{color:var(--mute);font-size:13px;flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:10px}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.ch b{font-size:16px}.ch span{font-size:13px;color:var(--mute)}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:6px}.prog i{display:block;height:100%;background:var(--pri);border-radius:3px;transition:width .3s}
+.task{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.task:last-of-type{border-bottom:0}
+.cb{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-size:15px;font-weight:800}
+.cb.on{background:var(--pri);border-color:var(--pri)}
+.task .tt{flex:1;font-size:15px;line-height:1.4;word-break:break-word;cursor:text;white-space:pre-wrap}
+.hd{flex:none;width:28px;height:36px;display:grid;place-items:center;color:var(--mute);font-size:20px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.task.drag{background:var(--fill);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.12);position:relative;z-index:2}
+.addr textarea.ta{flex:1;min-height:42px;max-height:160px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:9px 12px;font-size:16px;line-height:1.45;resize:none;overflow:auto}
+.task.done .tt{color:var(--mute);text-decoration:line-through}
+.task .x{flex:none;width:30px;height:30px;color:var(--mute);font-size:18px;opacity:.6}
+.task .st{flex:none;width:30px;height:30px;font-size:18px;color:var(--line)}.task .st.on{color:var(--y)}
+.task .sub{display:block;font-size:12px;color:var(--mute);text-decoration:none}
+.addr{display:flex;gap:6px;margin-top:8px}
+.addr input{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px}
+.addr button{flex:none;min-width:58px;min-height:42px;border-radius:12px;background:var(--fill);color:var(--pri);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:76px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;text-align:center}
+.tile .e{font-size:22px;line-height:1.1}.tile b{font-size:14px;line-height:1.3}.tile small{font-size:11px;color:var(--mute);line-height:1.3}
+.tile.new{border-style:dashed;color:var(--pri);background:transparent}
+.motto .mr{text-align:left;font-size:13px;line-height:1.55;opacity:.85;margin-top:8px;border-top:1px solid rgba(255,255,255,.2);padding-top:8px}
+.nx2{display:flex;gap:6px;margin-top:6px}.nx2 button{flex:1;min-width:0;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx2 b{color:var(--r)}
+.rt{display:inline-block;font-size:10px;color:var(--pri);background:var(--fill);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:2px;text-decoration:none}
+.rule{background:var(--deep);color:#fff;border-radius:14px;padding:10px 14px;text-align:center;font-size:14px;font-weight:600;margin-bottom:8px}
+.gh{font-size:12px;font-weight:700;color:var(--pri);padding:10px 0 2px;border-bottom:1px solid var(--line)}
+textarea.t.note{min-height:60vh;font-size:16px;line-height:1.7;border:0;padding:4px;background:transparent}
+.motto small{display:block;font-size:12px;opacity:.65;margin-top:6px}
+.mview{background:var(--deep);color:#fff;border-radius:18px;padding:18px}.mview b{display:block;font-size:20px;text-align:center;margin-bottom:10px}.mview p{margin:8px 0 0;font-size:15px;line-height:1.6;border-top:1px solid rgba(255,255,255,.15);padding-top:8px}
+.rt.od{background:var(--rb);color:var(--r)}
+.pa{display:flex;align-items:center;justify-content:center;gap:10px}.pa input{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:6px 10px;font-size:16px}.pa .pl{font-weight:700;color:var(--pri)}
+.qd{display:flex;gap:6px;margin-top:8px}.qd button{flex:1;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px}.qd button.on{background:var(--fill);color:var(--pri);border-color:var(--pri);font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.grid2+.grid{margin-top:8px}.tile.big{min-height:104px}.tile.big .e{font-size:30px}.tile.big b{font-size:17px}.tile.big small{font-size:12px}
+.manage{display:block;margin:16px auto 0;font-size:13px;color:var(--pri);min-height:36px;padding:0 10px}
+/* section page */
+.view{position:fixed;inset:0;z-index:5;background:var(--bg);overflow-y:auto}
+.top{display:flex;align-items:center;gap:6px;min-height:48px;margin-bottom:6px}
+.top h1{flex:1;margin:0;text-align:center;font-size:21px}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--pri);flex:none}
+.flt{display:flex;justify-content:center;gap:4px;background:var(--line);border-radius:12px;padding:3px;margin:4px 0 10px}
+.flt button{flex:1;min-height:36px;border-radius:9px;font-size:14px;color:var(--mute)}
+.flt button.on{background:var(--card);color:var(--ink);font-weight:700}
+.dnav{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}
+.dnav b{min-width:9em;text-align:center}
+.dnav button{width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--pri);font-size:18px}
+.carry{display:block;width:100%;min-height:42px;border-radius:12px;background:var(--fill);color:var(--pri);font-weight:600;font-size:14px;margin-top:8px}
+.ex{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ex:last-child{border:0}
+.ex .dd{flex:none;width:70px;text-align:center;font-weight:800;color:var(--pri);font-size:18px}
+.ex.past{opacity:.45}
+.ex .tx{flex:1;text-align:left}.ex .tx b{display:block;font-size:15px}.ex .tx small{font-size:12px;color:var(--mute)}
+.empty{text-align:center;color:var(--mute);font-size:14px;padding:18px 8px}
+.small{font-size:12px;color:var(--mute);text-align:center}
+/* sheet */
+#sh{position:fixed;inset:0;z-index:10;background:rgba(15,30,20,.45);display:flex;align-items:flex-end;justify-content:center}
+#sb{background:var(--bg);width:100%;max-width:720px;max-height:92dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:6px 16px calc(env(safe-area-inset-bottom) + 24px)}
+.sht{display:flex;align-items:center;gap:8px;padding:10px 0}.sht h3{flex:1;margin:0;text-align:center;font-size:17px}
+label.f{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+.t{display:block;width:100%;min-height:44px;margin-top:4px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+textarea.t{min-height:100px;line-height:1.5}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{flex:1 1 130px;min-height:48px;border-radius:14px;background:var(--pri);color:#fff;font-weight:700}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.dan{background:var(--rb);color:var(--r)}
+.emo{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.emo button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:22px}
+.emo button.on{border:2px solid var(--pri);background:var(--fill)}
+.mg{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.mg span{flex:1;font-size:15px}.mg span.off{color:var(--mute);text-decoration:line-through}
+.mg button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="home"></div>
+<div class="view hide" id="sec"><div class="wrap" id="secIn"></div></div>
+<div id="sh" class="hide"><div id="sb" role="dialog" aria-modal="true"></div></div>
+<input type="file" id="fj" accept="application/json,.json,text/plain" class="hide">
+<script>
+{
+const L=(t,note,g)=>({id:Math.random().toString(36).slice(2,10),t,note:note||'',g:g||'',done:false,star:false});
+const E=(t,date,note)=>({id:Math.random().toString(36).slice(2,10),t,date:date||'',note:note||''});
+const DEF={ver:4,
+ motto:'不翻脸 不拉扯 不内耗 无情一绪\n1.不要花一丝一毫的情绪和精力花在羡慕和嫉妒别人身上\n2.如果月收入不超过2万就全身心投入的去挣钱。哪怕一天打三份工也要挣到\n3.不好的事情就此打住，不要再提，提都不要再提',
+ routine:[],
+ sections:[
+  {id:'plan',type:'plan',title:'每日计划',emoji:'📝'},
+  {id:'dates',type:'exam',title:'重要日期',emoji:'🗓️',addLabel:'添加重要事项',items:[E('申请考试费志愿','2026-12-19'),E('花呗','2026-12-20','8300-1800 = 6,500？'),E('中行','2026-12-29','8300-2500 = 5,800？'),E('新村茶百道、新世界','2026-12-31','12.31之前'),E('报名투운사','2027-01-25'),E('注意woli银行 冬季global实习','','12月'),E('开始投递','','12月'),E('电脑二级 考试','','12月'),E('OPIc 考试',''),E('TOEIC 考试','')]},
+  {id:'dessert',type:'list',title:'甜品 list',emoji:'🍰',todoLabel:'还没吃',doneLabel:'吃过',rule:'‼️ 每月：3个甜品 + 3次外卖',items:[
+   L('23. 酒酿麻薯绿豆糕','300卡'),L('22. 芋泥奶酪虎皮','400卡'),L('21. 소보로쫀득빵 195g','660卡 · 室温解冻1小时 → 烤箱150°C左右2分钟'),L('20. 쫀득빵 黄芝士 173g','580卡 · 室温解冻1小时 → 烤箱150°C左右2分钟'),
+   L('19. 黄芝士猛犸包 80g','350卡'),L('18. talks 抹茶柚子'),L('17. 酒酿麻薯绿豆糕','300卡'),L('16. 黄芝士猛犸包 130g','560卡'),L('15. 芋泥咸蛋黄麻薯蛋糕卷','400卡'),L('14. 酒酿桂花大福','300卡'),
+   L('13. 芋泥咸蛋黄麻薯蛋糕卷','400卡'),L('12. 布丁奶砖 黑松露','600卡'),L('11. 布丁奶砖 开心果','600卡'),L('9. 情话公主（椰子芋泥）'),L('8. 黄芝士猛犸包 90g','400卡'),
+   L('7. 阿团（苹果奶霜+焦糖香草麻薯）'),L('6. 蛋蛋王子（椰椰咸蛋黄）','只有1个'),L('5. 奶奶绿豆（绿豆内陷）','只有1个'),L('4. 情话公主（椰子芋泥）','400卡'),L('3. 湿心丸 咸蛋黄','400卡'),L('2. 湿心丸 芋泥','400卡'),L('1. 湿心丸 咸蛋黄','400卡')]},
+  {id:'delivery',type:'list',title:'想点的外卖',emoji:'🛵',todoLabel:'想点',doneLabel:'点过',rule:'‼️ 每月：3次外卖',items:[
+   L('奶油辣海鲜面 · 보배반점','💰18000','想点'),L('미도인 辣炒年糕','💰12000','想点'),L('봉추찜닭 + 芝士','💰30000','想点'),L('계근상 黑松露炖鸡','💰20900','想点'),L('매운 까르보나라 파스타 떡볶이 · school food','','想点'),L('黑松露意面 + 面包块 · 무학봉상점가','','想点'),
+   L('黑松露炸鸡 · 후라이드','','不确定味道'),
+   L('김치찜','💰13000','定期吃'),L('nomore pizza','💰18500 · 玉米大虾披萨 100g/228卡 · 芝士披萨 100g/280卡','定期吃'),L('momstouch','炸鸡汉堡 594卡 · 炸鸡汉堡+可乐+鸡块 723卡','定期吃'),L('lotteria','虾汉堡 492卡 · 洋葱薯条 369卡','定期吃'),
+   L('bhc','💰28590 · 炸鸡 100g/294卡 · 芝士球 100g/300卡','定期吃'),L('두찜 마라로제','💰25800','定期吃'),L('엽떡 마라로제 + 肉 + 芝士','💰24000','定期吃')]},
+  {id:'freezer',type:'list',title:'冷冻库存',emoji:'🧊',todoLabel:'还有',doneLabel:'吃完',items:[
+   L('生煎（塑料盒）','160卡/个','非甜品'),L('德兴馆鲜肉月饼 ×5','260卡 · 一个月1个','非甜品'),L('春卷 ×4','200卡/个 · 2个月1个','非甜品'),L('炸芋头','多种口味 · 150卡/个','非甜品'),
+   L('虎皮鸡爪','','已有的荤菜'),L('酸菜鱼','','已有的荤菜'),L('酸菜鱼','','已有的荤菜'),L('蒸鸡爪','','已有的荤菜'),L('蒸排骨','','已有的荤菜')]},
+  {id:'shop',type:'list',title:'想买',emoji:'🛍️',todoLabel:'想买',doneLabel:'买了',items:[
+   L('lunasol 八色眼影','74美金 · 8折393 · 返点后326'),L('dior 缎光气垫 hydra glow 0N + 外壳','💰384'),L('爱宝客'),L('gucci 气垫 2号','💰337 · 不合适很难出手'),L('雪花秀气垫 17N1','💰220 · 不合适很难出手')]},
+  {id:'home',type:'list',title:'回国要做',emoji:'✈️',todoLabel:'待办',doneLabel:'完成',items:[L('换信用卡'),L('吃米线')]},
+  {id:'leave',type:'note',title:'연차 · 야근',emoji:'💼',text:'연차剩余：0.5\n\n9월 야근：1.5\n9월：1 🈚\n10월：1\n10월 야근 +1 🈚\n11월：1\n= 5.5\n用了 2\n剩余 3.5\n연차 2 🈚\n야근 1.5 剩余 0.5'}],
+ plans:{}};
+let S=JSON.parse(JSON.stringify(DEF)),pday=null,lf={};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>key(new Date());
+const toD=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const WK='日一二三四五六';
+const nice=k=>{const d=toD(k);return`${d.getMonth()+1}月${d.getDate()}日 周${WK[d.getDay()]}`};
+const dleft=k=>Math.round((toD(k)-toD(today()))/864e5);
+const ddTxt=n=>n===0?'当天！':n===1?'明天！':n>0?'D-'+n:'D+'+(-n);
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),1800)}
+let db=null;
+function idb(){return new Promise(res=>{try{const r=indexedDB.open('memo-app',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
+function load(){return new Promise(res=>{if(!db)return res();try{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>{if(q.result&&q.result.sections)S=q.result;res()};q.onerror=()=>res()}catch(e){res()}})}
+function save(){try{if(db)db.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(S)),'state')}catch(e){}}
+const sec=id=>S.sections.find(s=>s.id===id);
+const planOf=k=>S.plans[k]||(S.plans[k]=[]);
+/* today = today's items + unfinished items from earlier days */
+function todayList(){const td=today(),out=[];for(const k of Object.keys(S.plans).sort()){if(k<td)for(const t of S.plans[k])if(!t.done)out.push({t,k})}for(const t of planOf(td))out.push({t,k:td});return out}
+const exams=()=>S.sections.filter(s=>s.type==='exam'&&!s.hidden).flatMap(s=>(s.items||[]).map(e=>({...e,sid:s.id,se:s.emoji})));
+/* home */
+function taskH(t,ctx,od,dr){return`<div class="task${t.done?' done':''}" data-id="${t.id}">${dr?'<span class="hd" aria-label="拖动排序">≡</span>':''}<button class="cb${t.done?' on':''}" data-tg="${ctx}|${t.id}" aria-label="完成">${t.done?'✓':''}</button><span class="tt">${esc(t.t)}${t.note?`<span class="sub">${esc(t.note)}</span>`:''}${od?`<span class="rt od">${toD(od).getMonth()+1}/${toD(od).getDate()} 没做完</span>`:''}</span>${ctx.startsWith('L:')?`<button class="st${t.star?' on':''}" data-star="${ctx}|${t.id}" aria-label="星标">★</button>`:''}<button class="x" data-del="${ctx}|${t.id}" aria-label="删除">×</button></div>`}
+function renderHome(){
+ const td=today(),tl=todayList(),pl=tl.map(x=>x.t),dn=pl.filter(t=>t.done).length;
+ const up=exams().filter(e=>e.date&&dleft(e.date)>=0).sort((a,b)=>a.date<b.date?-1:1);
+ const nx=up[0],und=exams().filter(e=>!e.date);
+ const vis=S.sections.filter(s=>!s.hidden),bigS=vis.filter(s=>s.type==='plan'||s.type==='exam').slice(0,2),bigIds=bigS.map(s=>s.id);
+ const tileH=s=>{let sub='';
+  if(s.type==='plan')sub=`今天 ${dn}/${pl.length}`;
+  else if(s.type==='exam'){const it=s.items||[],n=it.filter(e=>e.date&&dleft(e.date)>=0).length,u=it.filter(e=>!e.date).length;sub=[n?`${n} 个倒计时`:'',u?`${u} 个待定`:''].filter(Boolean).join(' · ')||'还没有'}
+  else if(s.type==='note')sub=(s.text||'').split('\n')[0]||'笔记';
+  else{const it=s.items||[];const n=it.filter(x=>!x.done).length;sub=`${s.todoLabel||'待办'} ${n}`+(s.doneLabel?` · ${s.doneLabel} ${it.length-n}`:'')}
+  return`<button class="tile" data-open="${s.id}"><span class="e">${esc(s.emoji||'📌')}</span><b>${esc(s.title)}</b><small>${esc(sub)}</small></button>`};
+ const tiles=vis.filter(s=>!bigIds.includes(s.id)).map(tileH).join(''),bigT=bigS.map(s=>tileH(s).replace('class="tile"','class="tile big"')).join('');
+ $('#home').innerHTML=`<div class="day">${nice(td)}</div>
+ <button class="motto" data-act="motto">${S.motto?(()=>{const ls=S.motto.split('\n').filter(x=>x.trim());return`<b>${esc(ls[0])}</b>`})():'<b>点这里写一句提醒自己的话</b><small>比如：今天的努力是明天的底气</small>'}</button>
+ ${nx?`<button class="exam" data-open="${nx.sid}"><span class="dd${dleft(nx.date)===0?' today':''}">${ddTxt(dleft(nx.date))}<small>${toD(nx.date).getMonth()+1}/${toD(nx.date).getDate()}</small></span><span class="tx"><b>${esc(nx.se||'')} ${esc(nx.t)}</b><small>${esc(nx.note||nice(nx.date))}</small></span>${up.length>1?`<span class="more">还有 ${up.length-1} 个 ›</span>`:''}</button>${up[1]?`<div class="nx2">${up.slice(1,3).map(e=>`<button data-open="${e.sid}"><b>${ddTxt(dleft(e.date))}</b> ${esc(e.t)}</button>`).join('')}</div>`:''}`:''}
+ <div class="card"><div class="ch"><b>📝 今天的计划</b><span>${dn}/${pl.length} 完成</span></div>${pl.length?`<div class="prog"><i style="width:${dn/pl.length*100}%"></i></div>`:''}
+ ${tl.map(x=>taskH(x.t,'P:'+x.k,x.k<td?x.k:'')).join('')||'<div class="small" style="padding:6px">今天还没有计划</div>'}
+ <form class="addr" data-addplan="${td}"><input placeholder="加一件今天要做的事" enterkeyhint="done" aria-label="新计划"><button>添加</button></form></div>
+ ${bigT?`<div class="grid2">${bigT}</div>`:''}<div class="grid">${tiles}<button class="tile new" data-act="newsec"><span class="e">＋</span><b>新板块</b><small>自己加</small></button></div>
+ <button class="manage" data-act="manage">管理板块（排序 / 隐藏）· 备份</button>`}
+/* section page */
+function renderSec(id){const s=sec(id);if(!s){location.hash='';return}let body='';
+ if(s.type==='plan'){pday=pday&&pday>=today()?pday:today();const td=today();
+  const ks=Object.keys(S.plans).filter(k=>k>=td?S.plans[k].length:S.plans[k].some(t=>!t.done)).sort();
+  const lab=k=>{const n=dleft(k);return n===0?'今天':n===1?'明天':n===2?'后天':n<0?'没做完':''};
+  body=`<div class="card"><div class="pa"><input type="date" id="pdate" value="${pday}" min="${td}" aria-label="日期"><span class="pl">${lab(pday)||'周'+WK[toD(pday).getDay()]}</span></div>
+  <form class="addr" data-addplan="@pick"><textarea class="ta" rows="1" placeholder="要做的事（可以换行）" aria-label="新事项"></textarea><button>添加</button></form>
+  <div class="qd">${[0,1,2,7].map(n=>{const x=toD(td);x.setDate(x.getDate()+n);const k=key(x);return`<button data-qd="${k}" class="${k===pday?'on':''}">${['今天','明天','后天','一周后'][[0,1,2,7].indexOf(n)]}</button>`}).join('')}</div></div>
+  <h3 class="small" style="margin:18px 0 6px">已经添加的计划 · 按住 ≡ 上下拖动可以调整顺序</h3>
+  ${ks.map(k=>{const its=k<td?S.plans[k].filter(t=>!t.done):S.plans[k];const dn=its.filter(t=>t.done).length;return`<div class="card"><div class="ch"><b>${lab(k)?lab(k)+' · ':''}${nice(k)}</b><span>${k<td?its.length+' 件没做完':dn+'/'+its.length}</span></div><div class="dl" data-day="${k}">${its.map(t=>taskH(t,'P:'+k,'',its.length>1)).join('')}</div></div>`}).join('')||'<div class="empty">还没有计划</div>'}`}
+ else if(s.type==='exam'){const it=(s.items||[]).slice().sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1);const fu=it.filter(e=>!e.date||dleft(e.date)>=0),pa=it.filter(e=>e.date&&dleft(e.date)<0).reverse();
+  const ex=e=>`<button class="ex${e.date&&dleft(e.date)<0?' past':''}" data-editex="${s.id}|${e.id}" style="width:100%"><span class="dd">${e.date?ddTxt(dleft(e.date)):'未定'}</span><span class="tx"><b>${esc(e.t)}</b><small>${e.date?nice(e.date):'日期未定'}${e.note?' · '+esc(e.note):''}</small></span></button>`;
+  body=`<div class="card">${fu.map(ex).join('')||'<div class="empty">还没有内容</div>'}</div>
+  <div class="acts"><button class="btn" data-addex="${s.id}">＋ ${esc(s.addLabel||'添加')}</button></div>
+  ${pa.length?`<h3 class="small" style="margin-top:20px">已经过去</h3><div class="card">${pa.map(ex).join('')}</div>`:''}`}
+ else if(s.type==='note'){body=`<div class="card"><textarea class="t note" id="nt" data-note="${s.id}" spellcheck="false">${esc(s.text||'')}</textarea></div><p class="small" style="margin-top:8px">直接修改，自动保存</p>`}
+ else{const it=s.items||[];const f=lf[s.id]||'todo';let show=it.filter(x=>f==='all'?1:f==='done'?x.done:!x.done);show=show.slice().sort((a,b)=>(b.star?1:0)-(a.star?1:0));const gs=[...new Set(it.map(x=>x.g||''))];
+  body=`${s.doneLabel?`<div class="flt"><button data-lf="${s.id}|todo" class="${f==='todo'?'on':''}">${esc(s.todoLabel||'待办')} ${it.filter(x=>!x.done).length}</button><button data-lf="${s.id}|done" class="${f==='done'?'on':''}">${esc(s.doneLabel)} ${it.filter(x=>x.done).length}</button><button data-lf="${s.id}|all" class="${f==='all'?'on':''}">全部</button></div>`:''}
+  ${s.rule?`<div class="rule">${esc(s.rule).replace(/\n/g,'<br>')}</div>`:''}<div class="card">${gs.map(g=>{const xs=show.filter(x=>(x.g||'')===g);return xs.length?(g&&gs.length>1?`<div class="gh">${esc(g)}</div>`:'')+xs.map(t=>taskH(t,'L:'+s.id)).join(''):''}).join('')||'<div class="empty">还没有内容</div>'}
+  <form class="addr" data-addlist="${s.id}"><input placeholder="名字" enterkeyhint="next" aria-label="名字"><button>添加</button></form>
+  <input class="t" data-addnote="${s.id}" placeholder="备注（可不填，比如店名、价格）" style="margin-top:6px"></div>
+  <p class="small" style="margin-top:10px">点 □ 标记${esc(s.doneLabel||'完成')} · ★ 置顶 · 点文字可修改</p>`}
+ $('#secIn').innerHTML=`<div class="top"><button class="ib" data-back aria-label="返回"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>${esc(s.emoji||'')} ${esc(s.title)}</h1><button class="ib" data-editsec="${s.id}" aria-label="板块设置"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>${body}`}
+function route(){const h=decodeURIComponent(location.hash.slice(1));if(h&&sec(h)){$('#sec').classList.remove('hide');document.body.style.overflow='hidden';renderSec(h)}else{$('#sec').classList.add('hide');document.body.style.overflow='';pday=null}renderHome()}
+const curSec=()=>{const h=decodeURIComponent(location.hash.slice(1));return sec(h)?h:null};
+function rerender(){renderHome();const c=curSec();if(c)renderSec(c)}
+/* sheets */
+function openSheet(h){$('#sb').innerHTML=h;$('#sh').classList.remove('hide')}
+function closeSheet(){$('#sh').classList.add('hide')}
+const head=t=>`<div class="sht"><span style="width:44px"></span><h3>${t}</h3><button class="ib" data-x aria-label="关闭"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+const EMO=['🗓️','🧊','🛍️','💼','🥟','🍗','📌','📝','📅','🍰','🛵','🛒','💄','📚','💪','✈️','🎁','💰','🎬','🎧','🍜','☕','🧴','👗','💊','🏠'];
+let tmp=null;
+function findItem(ctx,id){const[k,a]=ctx.split(/:(.*)/s);const arr=k==='P'?planOf(a):(sec(a).items||(sec(a).items=[]));return{arr,i:arr.findIndex(x=>x.id===id)}}
+function importText(t){try{const d=JSON.parse(t);if(!d||!d.sections)throw 0;S=d;save();closeSheet();route();toast('导入成功')}catch(e){toast('内容不对，没能导入')}}
+let delArm=false;
+document.addEventListener('change',e=>{if(e.target.id==='pdate'){pday=e.target.value||today();renderSec(curSec());setTimeout(()=>{const i=document.querySelector('#secIn [data-addplan] input');if(i)i.focus()},30)}});
+document.addEventListener('input',e=>{const id=e.target.dataset&&e.target.dataset.note;if(id){sec(id).text=e.target.value;save();renderHome()}});
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('ta')){e.target.style.height='auto';e.target.style.height=Math.min(160,e.target.scrollHeight)+'px'}});
+let drag=null;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h)return;const row=h.closest('.task'),box=row.parentElement;e.preventDefault();try{h.setPointerCapture(e.pointerId)}catch(err){}drag={row,box,day:box.dataset.day};row.classList.add('drag')});
+document.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();const y=e.clientY,rows=[...drag.box.querySelectorAll('.task')].filter(x=>x!==drag.row);let before=null;for(const x of rows){const b=x.getBoundingClientRect();if(y<b.top+b.height/2){before=x;break}}if(before){if(drag.row.nextElementSibling!==before)drag.box.insertBefore(drag.row,before)}else if(rows.length&&rows[rows.length-1].nextElementSibling!==drag.row)rows[rows.length-1].after(drag.row)},{passive:false});
+const endDrag=()=>{if(!drag)return;const ids=[...drag.box.querySelectorAll('.task')].map(x=>x.dataset.id),arr=S.plans[drag.day]||[];const pos=id=>{const i=ids.indexOf(id);return i<0?1e9:i};arr.sort((a,b)=>pos(a.id)-pos(b.id));drag.row.classList.remove('drag');drag=null;save();rerender()};
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f.querySelector('input,textarea'),v=inp.value.replace(/\s+$/,'').replace(/^\s+/,'');if(!v)return;
+ if(f.dataset.addplan){const k=f.dataset.addplan==='@pick'?($('#pdate').value||today()):f.dataset.addplan;if(f.dataset.addplan==='@pick')pday=k;planOf(k).push({id:uid(),t:v,done:false});if(f.dataset.addplan==='@pick')toast(`已加到 ${toD(k).getMonth()+1}/${toD(k).getDate()}`)}
+ else if(f.dataset.addlist){const s=sec(f.dataset.addlist),n=document.querySelector(`[data-addnote="${f.dataset.addlist}"]`);(s.items||(s.items=[])).push({id:uid(),t:v,note:n?n.value.trim():'',done:false,star:false});lf[s.id]='todo'}
+ save();rerender();const again=document.querySelector(f.dataset.addplan?`#${curSec()?'secIn':'home'} [data-addplan] input, #${curSec()?'secIn':'home'} [data-addplan] textarea`:`[data-addlist] input`);if(again)again.focus()});
+document.addEventListener('click',async e=>{
+ if(e.target.id==='sh'){closeSheet();return}
+ const tEl=e.target.closest('.task .tt');if(tEl){const b=tEl.parentElement.querySelector('[data-tg]');const[ctx,id]=b.dataset.tg.split('|');const{arr,i}=findItem(ctx,id);const it=arr[i];tmp={ctx,id};
+  openSheet(head('修改')+`<label class="f">内容<textarea class="t" id="it" style="min-height:90px">${esc(it.t)}</textarea></label>${ctx.startsWith('L:')?`<label class="f">备注<input class="t" id="in" value="${esc(it.note||'')}"></label><label class="f">分组（可不填，比如 定期吃）<input class="t" id="ig" value="${esc(it.g||'')}"></label>`:''}<div class="acts"><button class="btn" data-act="saveit">保存</button></div>`);return}
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.x!=null){closeSheet();return}
+ if(d.back!=null){location.hash='';return}
+ if(d.open){location.hash=encodeURIComponent(d.open);return}
+ if(d.tg){const[ctx,id]=d.tg.split('|');const{arr,i}=findItem(ctx,id);arr[i].done=!arr[i].done;save();rerender();return}
+ if(d.star){const[ctx,id]=d.star.split('|');const{arr,i}=findItem(ctx,id);arr[i].star=!arr[i].star;save();rerender();return}
+ if(d.del){const[ctx,id]=d.del.split('|');const{arr,i}=findItem(ctx,id);const gone=arr.splice(i,1)[0];save();rerender();toast('已删除「'+gone.t.slice(0,12)+'」');return}
+ if(d.qd){pday=d.qd;renderSec(curSec());return}
+ if(d.pd!=null){if(d.pd==='0')pday=today();else{const x=toD(pday);x.setDate(x.getDate()+ +d.pd);pday=key(x)}renderSec(curSec());return}
+ if(d.carry){const from=S.plans[d.carry]||[],left=from.filter(t=>!t.done);S.plans[d.carry]=from.filter(t=>t.done);planOf(pday).push(...left);save();rerender();toast('已移过来');return}
+ if(d.lf){const[s,f]=d.lf.split('|');lf[s]=f;renderSec(s);return}
+ if(d.addex||d.editex){const[sid,eid]=(d.editex||d.addex+'|').split('|');const s=sec(sid);const ex=eid?s.items.find(x=>x.id===eid):{id:uid(),t:'',date:'',note:''};tmp={sid,ex,isNew:!eid};
+  openSheet(head(eid?'修改':'添加重要事项')+`<label class="f">名称<input class="t" id="et" value="${esc(ex.t)}" placeholder="比如 交房租"></label><label class="f">日期<input class="t" type="date" id="ed" value="${esc(ex.date)}"></label><label class="f">备注<input class="t" id="en" value="${esc(ex.note)}" placeholder="考场、报名截止…"></label><div class="acts"><button class="btn" data-act="saveex">保存</button>${eid?'<button class="btn dan" data-act="delex">删除</button>':''}</div>`);return}
+ if(d.editsec){const s=sec(d.editsec);tmp={id:s.id,emoji:s.emoji};
+  openSheet(head('板块设置')+`<label class="f">名字<input class="t" id="st" value="${esc(s.title)}"></label><label class="f">图标</label><div class="emo">${EMO.map(x=>`<button data-emo="${x}" class="${x===s.emoji?'on':''}">${x}</button>`).join('')}</div>
+  ${s.type==='list'?`<label class="f">置顶提醒（可不填）<textarea class="t" id="ru" style="min-height:70px">${esc(s.rule||'')}</textarea></label>`:''}${s.type==='list'?`<div class="acts" style="margin-top:6px"><label class="f" style="flex:1">没完成叫<input class="t" id="tl" value="${esc(s.todoLabel||'')}" placeholder="想吃"></label><label class="f" style="flex:1">完成叫<input class="t" id="dl" value="${esc(s.doneLabel||'')}" placeholder="吃过"></label></div>`:''}
+  <div class="acts"><button class="btn" data-act="savesec">保存</button>${s.type==='list'||s.type==='note'?'<button class="btn dan" data-act="delsec">删除这个板块</button>':''}</div>`);return}
+ if(d.emo){tmp.emoji=d.emo;document.querySelectorAll('[data-emo]').forEach(b=>b.classList.toggle('on',b===t));return}
+ if(d.mv){const[id,dir]=d.mv.split('|');const i=S.sections.findIndex(s=>s.id===id),j=i+ +dir;if(j<0||j>=S.sections.length)return;[S.sections[i],S.sections[j]]=[S.sections[j],S.sections[i]];save();renderHome();openManage();return}
+ if(d.hid){const s=sec(d.hid);s.hidden=!s.hidden;save();renderHome();openManage();return}
+ const a=d.act;if(!a)return;
+ if(a==='motto'&&S.motto){const ls=S.motto.split('\n').filter(x=>x.trim());openSheet(head('提醒自己的话')+`<div class="mview"><b>${esc(ls[0])}</b>${ls.slice(1).map(x=>`<p>${esc(x)}</p>`).join('')}</div><div class="acts"><button class="btn ghost" data-act="mottoedit">修改</button></div>`);return}
+ if(a==='motto'||a==='mottoedit'){openSheet(head('提醒自己的话')+`<p class="small" style="margin:0">第一行显示在首页，其余点开才能看到</p><textarea class="t" id="mt" style="min-height:200px" placeholder="比如：今天的努力是明天的底气">${esc(S.motto)}</textarea><div class="acts"><button class="btn" data-act="savemotto">保存</button></div>`);setTimeout(()=>$('#mt').focus(),50);return}
+ if(a==='savemotto'){S.motto=$('#mt').value.trim();save();closeSheet();renderHome();return}
+ if(a==='saveit'){const{arr,i}=findItem(tmp.ctx,tmp.id);arr[i].t=$('#it').value.trim()||arr[i].t;const n=$('#in');if(n)arr[i].note=n.value.trim();const g=$('#ig');if(g)arr[i].g=g.value.trim();save();closeSheet();rerender();return}
+ if(a==='saveex'){const ex=tmp.ex;ex.t=$('#et').value.trim();ex.date=$('#ed').value;ex.note=$('#en').value.trim();if(!ex.t){toast('写一下名称');return}const s=sec(tmp.sid);s.items=s.items||[];if(tmp.isNew)s.items.push(ex);save();closeSheet();rerender();return}
+ if(a==='delex'){const s=sec(tmp.sid);s.items=s.items.filter(x=>x.id!==tmp.ex.id);save();closeSheet();rerender();return}
+ if(a==='newsec'){openSheet(head('新板块')+`<div class="acts"><button class="btn" data-act="newlist">清单（可以打勾）</button><button class="btn ghost" data-act="newnote">自由笔记</button><button class="btn ghost" data-act="newdate">日期倒计时</button></div>`);return}
+ if(a==='newlist'||a==='newnote'||a==='newdate'){closeSheet();const id=uid();const ty={newlist:'list',newnote:'note',newdate:'exam'}[a];S.sections.push(ty==='list'?{id,type:'list',title:'新板块',emoji:'📌',todoLabel:'待办',doneLabel:'完成',items:[]}:ty==='note'?{id,type:'note',title:'新笔记',emoji:'📌',text:''}:{id,type:'exam',title:'新日期',emoji:'📌',addLabel:'添加重要事项',items:[]});save();location.hash=id;setTimeout(()=>{t.dataset.editsec=id;document.querySelector(`[data-editsec="${id}"]`)?.click()},60);return}
+ if(a==='savesec'){const s=sec(tmp.id);s.title=$('#st').value.trim()||s.title;s.emoji=tmp.emoji;if($('#tl')){s.todoLabel=$('#tl').value.trim();s.doneLabel=$('#dl').value.trim()}if($('#ru'))s.rule=$('#ru').value.trim();if($('#rt')){S.routine=$('#rt').value.split('\n').map(x=>x.trim()).filter(Boolean);const td=planOf(today());for(const x of S.routine)if(!td.some(t=>t.t===x))td.push({id:uid(),t:x,done:false,r:1})}save();closeSheet();rerender();return}
+ if(a==='delsec'){if(!delArm){delArm=true;t.textContent='再点一次确认删除';setTimeout(()=>{delArm=false;if(t.isConnected)t.textContent='删除这个板块'},3000);return}delArm=false;S.sections=S.sections.filter(s=>s.id!==tmp.id);save();closeSheet();location.hash='';return}
+ if(a==='manage'){openManage();return}
+ if(a==='bk'){openSheet(head('备份 / 换手机')+`<p class="small">数据只存在这台手机里。换手机、删图标之前，先导出一份。</p><div class="acts"><button class="btn" data-act="exp">导出全部数据</button><button class="btn ghost" data-act="imp">从文件导入</button></div><textarea class="t" id="bt" spellcheck="false" style="font-size:12px;margin-top:10px"></textarea><div class="acts"><button class="btn ghost" data-act="cp">复制</button><button class="btn ghost" data-act="ps">用粘贴的文字导入</button></div>`);$('#bt').value=JSON.stringify(S);return}
+ if(a==='exp'){const txt=JSON.stringify(S),dt=new Date(),name=`备忘备份-${dt.getFullYear()}-${dt.getMonth()+1}-${dt.getDate()}.json`;
+  try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(err){if(err&&err.name==='AbortError')return}
+  try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(err){toast('请用下面的“复制”')}return}
+ if(a==='imp'){$('#fj').value='';$('#fj').click();return}
+ if(a==='cp'){try{await navigator.clipboard.writeText($('#bt').value);toast('已复制')}catch(err){$('#bt').select();toast('已选中，长按复制')}return}
+ if(a==='ps'){importText($('#bt').value);return}
+});
+function openManage(){openSheet(head('管理板块')+`<p class="small">用 ↑↓ 调整首页顺序，最常看的放最上面；👁 可以隐藏暂时不用的板块</p>${S.sections.map((s,i)=>`<div class="mg"><span class="${s.hidden?'off':''}">${esc(s.emoji||'')} ${esc(s.title)}</span><button data-mv="${s.id}|-1" ${i===0?'disabled style="opacity:.3"':''} aria-label="上移">↑</button><button data-mv="${s.id}|1" ${i===S.sections.length-1?'disabled style="opacity:.3"':''} aria-label="下移">↓</button><button data-hid="${s.id}" aria-label="隐藏">${s.hidden?'🙈':'👁'}</button></div>`).join('')}<div class="acts"><button class="btn ghost" data-act="bk">备份 / 换手机</button></div>`)}
+$('#fj').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(f)});
+addEventListener('hashchange',route);
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+idb().then(load).then(()=>{if(S.ver===2){const ex=S.sections.find(x=>x.id==='exam'),dt=S.sections.find(x=>x.id==='dates');if(ex&&dt)for(const e of ex.items||[])dt.items.push({...e,t:e.t+' 考试'});S.sections=S.sections.filter(x=>x.id!=='exam');S.routine=[];for(const k in S.plans)S.plans[k]=S.plans[k].filter(t=>!t.r);S.ver=3;save()}if(S.ver===3){for(const x of S.sections){if(x.type==='exam'&&(x.addLabel==='添加日期'||x.addLabel==='添加考试'))x.addLabel='添加重要事项';if(x.id==='dessert'&&x.rule)x.rule=x.rule.replace(/\n?冷冻甜品吃到4月底/,'')}S.ver=4;save()}else if(S.ver!==4){S=JSON.parse(JSON.stringify(DEF));save()}route()});
+}
+</script>
+</body>
+</html>

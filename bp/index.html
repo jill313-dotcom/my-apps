@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="血压">
+<link rel="apple-touch-icon" href="icon.png">
+<title>血压记录</title>
+<style>
+/* VOICE: 给妈妈用的健康记录，字大、清楚、不吓人
+   IDEA: 家用血压计的屏幕——高压、低压两个大数字，各自和标准比
+   PICTURE: 最近一次的大数字卡 + 颜色等级；点开看曲线和全部记录
+   COLOUR and TYPE: 清爽浅蓝底、白卡片、高压红线、低压蓝线；系统中文字体，数字等宽很大
+   LAYOUT: 手机单栏：最近一次 → 记录新的一次 → 曲线 / 全部记录 两个入口 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f6fb,#0f141b);--card:light-dark(#fff,#18202b);--ink:light-dark(#1d2b3a,#e8eef6);--mute:light-dark(#6c7a8a,#a3b0c0);
+--line:light-dark(#dfe7f1,#28323f);--pri:light-dark(#2b66c4,#7fb0ff);--fill:light-dark(#e4eefc,#1d2c44);
+--sys:light-dark(#d43c55,#ff7d8f);--dia:light-dark(#2b66c4,#7fb0ff);--pu:light-dark(#8a6d1e,#e6c25c);
+--c0:light-dark(#21894f,#5fd394);--c0b:light-dark(#e3f5ea,#163325);--c1:light-dark(#9a7400,#f2c14e);--c1b:light-dark(#fff4d4,#3a2f12);
+--c2:light-dark(#d0641a,#ff9d5c);--c2b:light-dark(#ffeadb,#3d2414);--c3:light-dark(#c8302f,#ff7d6e);--c3b:light-dark(#fde5e3,#3d1c1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:18px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.hide{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 40px) max(16px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;min-height:44px}
+.top .d{font-size:17px;font-weight:700}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--pri);flex:none}
+.last{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 14px 12px;text-align:center}
+.last .when{font-size:14px;color:var(--mute)}
+.nums{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.85fr);gap:6px;margin:6px 0 4px}
+.nums div{display:flex;flex-direction:column;align-items:center}
+.nums b{font-size:42px;font-weight:900;line-height:1.05}
+.nums small{font-size:13px;color:var(--mute);font-weight:600}
+.nums .s b{color:var(--sys)}.nums .a b{color:var(--dia)}.nums .p b{font-size:32px;color:var(--pu)}
+.lv{display:inline-block;font-size:18px;font-weight:800;border-radius:12px;padding:4px 14px}
+.lv.c0{background:var(--c0b);color:var(--c0)}.lv.c1{background:var(--c1b);color:var(--c1)}.lv.c2{background:var(--c2b);color:var(--c2)}.lv.c3{background:var(--c3b);color:var(--c3)}.lv.lo{background:var(--fill);color:var(--pri)}
+.nums small{font-size:15px;font-weight:700}.nums .s small{color:var(--sys)}.nums .a small{color:var(--dia)}.nums .p small{color:var(--pu)}.nums .p b{font-size:34px;color:var(--pu);line-height:1.25}
+.nums em{font-style:normal;font-size:12px;color:var(--mute);margin-top:2px}
+.lv.sm{font-size:13px;padding:2px 9px;border-radius:8px;margin-top:4px}
+.ov{margin-top:8px;font-size:15px;color:var(--mute)}.ov .lv{font-size:16px;padding:3px 12px}
+.eh{display:flex;justify-content:center;margin-bottom:10px}
+.dbtn{display:block;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:17px;font-weight:700;color:var(--pri)}
+.dbtn.past{border:2px solid var(--c1);color:var(--c1)}
+.pm{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 10px}.pm b{min-width:8em;text-align:center}.pm button{width:42px;height:42px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--pri);font-size:20px}.pm button:disabled{opacity:.3}
+.pc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.pc .w{text-align:center;font-size:13px;color:var(--mute)}.pc button{aspect-ratio:1;border-radius:10px;background:var(--card);font-size:16px;font-weight:700}.pc button:disabled{opacity:.3}.pc button.td{outline:2px solid var(--pri)}.pc button.on{background:var(--pri);color:#fff}
+.pq{display:flex;gap:6px;margin-top:10px}.pq button{flex:1;min-height:44px;border-radius:12px;background:var(--fill);color:var(--pri);font-weight:700}
+#edc{margin-top:8px}.tm2{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px}.tm2 select{min-height:48px;min-width:80px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px;text-align:center}
+.dt{display:flex;align-items:center;gap:6px}.dt input{min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:4px 8px;font-size:16px}.dt span{font-weight:800;color:var(--pri);font-size:15px}.dt.past input{border:2px solid var(--c1)}.dt.past span{color:var(--c1)}
+.live{display:block;min-height:26px;margin-top:4px;font-size:12px;color:var(--mute);font-weight:500}
+.ref table{width:100%;max-width:340px;margin:8px auto;border-collapse:collapse;font-size:14px;color:var(--ink)}
+.ref th,.ref td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:center}.ref th.s{color:var(--sys)}.ref th.a{color:var(--dia)}
+.ref td:first-child{text-align:left}
+.warn{margin-top:8px;font-size:15px;color:var(--c3);font-weight:700}
+.avg{font-size:14px;color:var(--mute);margin-top:6px}
+.ent{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;margin-top:12px}
+.ent h2{font-size:18px;text-align:center;margin:0 0 10px}
+.in3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.85fr);gap:8px}
+.in3 label{display:flex;flex-direction:column;align-items:center;font-size:14px;font-weight:700}
+.in3 label.s{color:var(--sys)}.in3 label.a{color:var(--dia)}.in3 label.p{color:var(--pu)}
+.in3 input{width:100%;min-height:56px;margin-top:4px;border-radius:16px;border:2px solid var(--line);background:var(--bg);text-align:center;font-size:30px;font-weight:800}
+.in3 label.s input:focus{border-color:var(--sys);outline:0}.in3 label.a input:focus{border-color:var(--dia);outline:0}.in3 label.p input:focus{border-color:var(--pu);outline:0}
+.seg{display:flex;gap:6px;margin-top:8px}
+.seg button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.seg button.on{background:var(--fill);border:2px solid var(--pri);color:var(--pri);font-weight:800}
+.note{width:100%;min-height:46px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px;text-align:center}
+.save{display:block;width:100%;min-height:54px;margin-top:12px;border-radius:16px;background:var(--pri);color:#fff;font-size:19px;font-weight:800}
+.boxes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.box{display:block;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.box b{font-size:17px}.box small{display:block;font-size:13px;color:var(--mute)}
+.spark{position:relative;height:44px;margin:4px 0}.spark svg{position:absolute;inset:0;width:100%;height:100%}
+.ref{margin-top:14px;font-size:13px;color:var(--mute);text-align:center;line-height:1.7}
+.view{position:fixed;inset:0;z-index:5;background:var(--bg);overflow-y:auto}
+.rng{display:flex;gap:4px;background:var(--line);border-radius:12px;padding:3px;margin-bottom:10px}
+.rng button{flex:1;min-height:40px;border-radius:9px;font-size:15px;color:var(--mute)}.rng button.on{background:var(--card);color:var(--ink);font-weight:800}
+.fig{position:relative;height:min(60vh,420px);background:var(--card);border:1px solid var(--line);border-radius:18px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;justify-content:center;gap:14px;font-size:14px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
+.leg i{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.tip{margin-top:10px;text-align:center;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:48px}
+.day{font-size:15px;font-weight:800;color:var(--mute);margin:16px 0 6px;text-align:center}
+.rec{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.rec .tm{flex:none;width:54px;font-size:14px;color:var(--mute);text-align:center;line-height:1.3}
+.rec .v{flex:1;font-size:24px;font-weight:900}
+.rec .v .s{color:var(--sys)}.rec .v .a{color:var(--dia)}.rec .v small{font-size:14px;color:var(--pu);font-weight:700;margin-left:6px}
+.rec .v em{display:block;font-style:normal;font-size:13px;color:var(--mute);font-weight:500}
+.rec .lv{font-size:13px;padding:2px 8px;flex:none}
+.small{font-size:13px;color:var(--mute);text-align:center}
+#sh{position:fixed;inset:0;z-index:10;background:rgba(10,20,35,.45);display:flex;align-items:flex-end;justify-content:center}
+#sb{background:var(--bg);width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:6px 16px calc(env(safe-area-inset-bottom) + 24px)}
+.sht{display:flex;align-items:center;padding:10px 0}.sht h3{flex:1;margin:0;text-align:center;font-size:19px}
+.t{display:block;width:100%;min-height:48px;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 12px;font-size:17px}
+label.f{display:block;font-size:14px;color:var(--mute);margin-top:10px}
+.btn{display:block;width:100%;min-height:50px;border-radius:14px;background:var(--pri);color:#fff;font-weight:800;margin-top:12px}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.dan{background:var(--c3b);color:var(--c3)}
+textarea.t{min-height:90px;font-size:12px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;z-index:20}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="view hide" id="vC"><div class="wrap" id="vCi"></div></div>
+<div class="view hide" id="vL"><div class="wrap" id="vLi"></div></div>
+<div id="sh" class="hide"><div id="sb" role="dialog" aria-modal="true"></div></div>
+<input type="file" id="fj" accept="application/json,.json,text/plain" class="hide">
+<script>
+{
+const DEF={ver:1,range:30,recs:[]};
+let S=JSON.parse(JSON.stringify(DEF)),slot=null,med=false,sel=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const stamp=d=>`${dkey(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const toDT=s=>{const[a,b]=s.split('T'),[y,m,d]=a.split('-').map(Number),[h,mi]=(b||'0:0').split(':').map(Number);return new Date(y,m-1,d,h,mi)};
+const WK='日一二三四五六';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const autoSlot=()=>new Date().getHours()<15?'早上':'晚上';
+/* 中国高血压防治指南分级：取高压、低压中更高的那一级 */
+function level(s,a){
+ if(s>=180||a>=110)return{c:'c3',t:'3级高血压（重度）',w:'血压很高，请尽快联系医生'};
+ if(s>=160||a>=100)return{c:'c3',t:'2级高血压（中度）'};
+ if(s>=140||a>=90)return{c:'c2',t:'1级高血压（轻度）'};
+ if(s<90||a<60)return{c:'lo',t:'偏低'};
+ if(s>=120||a>=80)return{c:'c1',t:'正常高值'};
+ return{c:'c0',t:'正常'}}
+const LV=['lo','c0','c1','c2','c3','c3'],LT=['偏低','正常','正常高值','1级高血压','2级高血压','3级高血压'];
+function lvS(v){const i=v<90?0:v<120?1:v<140?2:v<160?3:v<180?4:5;return{c:LV[i],t:LT[i]}}
+function lvD(v){const i=v<60?0:v<80?1:v<90?2:v<100?3:v<110?4:5;return{c:LV[i],t:LT[i]}}
+function lvP(v){return v<60?{c:'lo',t:'偏慢'}:v<=100?{c:'c0',t:'正常'}:{c:'c2',t:'偏快'}}
+const pill=(l,sm)=>`<span class="lv ${l.c}${sm?' sm':''}">${l.t}</span>`;
+let selD=dkey(new Date()),pickM=null,pickCb=null;
+function dLabel(k){const n=new Date(),y=new Date();y.setDate(y.getDate()-1);const[yy,mm,dd]=k.split('-').map(Number),d=new Date(yy,mm-1,dd);return`${mm}月${dd}日 周${WK[d.getDay()]}${k===dkey(n)?' · 今天':k===dkey(y)?' · 昨天':''} ▾`}
+function calHTML(sel){const t=new Date();pickM=pickM||new Date(+sel.slice(0,4),+sel.slice(5,7)-1,1);const y=pickM.getFullYear(),m=pickM.getMonth(),f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();let c='';for(let i=0;i<f;i++)c+='<span></span>';
+ for(let d=1;d<=n;d++){const k=dkey(new Date(y,m,d)),fu=k>dkey(t);c+=`<button data-pk="${k}" class="${k===sel?'on':''}${k===dkey(t)?' td':''}" ${fu?'disabled':''}>${d}</button>`}
+ return`<div class="pm"><button data-pm="-1" aria-label="上个月">‹</button><b>${y}年${m+1}月</b><button data-pm="1" aria-label="下个月" ${y===t.getFullYear()&&m===t.getMonth()?'disabled':''}>›</button></div><div class="pc">${[...WK].map(w=>`<span class="w">${w}</span>`).join('')}${c}</div><div class="pq"><button data-pk="${dkey(t)}">今天</button><button data-pk="${(()=>{const x=new Date();x.setDate(x.getDate()-1);return dkey(x)})()}">昨天</button><button data-pk="${(()=>{const x=new Date();x.setDate(x.getDate()-2);return dkey(x)})()}">前天</button></div>`}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),1800)}
+let db=null;
+function idb(){return new Promise(res=>{try{const r=indexedDB.open('bp-app',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
+function load(){return new Promise(res=>{if(!db)return res();try{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>{if(q.result&&q.result.recs)S=q.result;res()};q.onerror=()=>res()}catch(e){res()}})}
+function save(){try{if(db)db.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(S)),'state')}catch(e){}}
+const sorted=()=>S.recs.slice().sort((a,b)=>a.t<b.t?-1:1);
+function avg7(){const from=new Date();from.setDate(from.getDate()-7);const r=S.recs.filter(x=>toDT(x.t)>=from);if(!r.length)return null;return{s:Math.round(r.reduce((a,x)=>a+x.sys,0)/r.length),a:Math.round(r.reduce((a,x)=>a+x.dia,0)/r.length),n:r.length}}
+const when=t=>{const d=toDT(t),td=dkey(new Date()),y=new Date();y.setDate(y.getDate()-1);const k=dkey(d);return`${k===td?'今天':k===dkey(y)?'昨天':(d.getMonth()+1)+'月'+d.getDate()+'日'} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function render(){
+ const r=sorted(),L=r[r.length-1],av=avg7(),now=new Date();slot=slot||autoSlot();
+ const lv=L?level(L.sys,L.dia):null;
+ $('#app').innerHTML=`<div class="top"><span class="d">${now.getMonth()+1}月${now.getDate()}日 周${WK[now.getDay()]}</span><button class="ib" data-act="bk" aria-label="备份"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></button></div>
+ ${L?`<div class="last"><div class="when">最近一次 · ${when(L.t)}${L.slot?' · '+L.slot:''}</div><div class="nums"><div class="s"><small>高压</small><b>${L.sys}</b>${pill(lvS(L.sys),1)}<em>标准 &lt;120</em></div><div class="a"><small>低压</small><b>${L.dia}</b>${pill(lvD(L.dia),1)}<em>标准 &lt;80</em></div><div class="p"><small>脉率</small><b>${L.pulse||'–'}</b>${L.pulse?pill(lvP(L.pulse),1):''}<em>标准 60–100</em></div></div><div class="ov">综合判断：<span class="lv ${lv.c}">${lv.t}</span></div>${lv.w?`<div class="warn">${lv.w}</div>`:''}${av?`<div class="avg">近7天平均 ${av.s}/${av.a}（${av.n}次）</div>`:''}</div>`:'<div class="last"><div class="when">还没有记录</div><div class="nums"><div class="s"><small>高压</small><b>–</b><em>标准 &lt;120</em></div><div class="a"><small>低压</small><b>–</b><em>标准 &lt;80</em></div><div class="p"><small>脉率</small><b>–</b><em>标准 60–100</em></div></div></div>'}
+ <div class="ent"><div class="eh"><button class="dbtn${selD!==dkey(now)?' past':''}" data-act="pickd" id="dbtn">${dLabel(selD)}</button></div>
+ <div class="in3"><label class="s">高压<input id="is" inputmode="numeric" placeholder="120" aria-label="高压"><span class="live" id="ls">标准 &lt;120</span></label><label class="a">低压<input id="ia" inputmode="numeric" placeholder="80" aria-label="低压"><span class="live" id="la">标准 &lt;80</span></label><label class="p">脉率<input id="ip" inputmode="numeric" placeholder="75" aria-label="脉率"><span class="live" id="lp">标准 60–100</span></label></div>
+ <div class="seg">${['早上','晚上'].map(x=>`<button data-slot="${x}" class="${slot===x?'on':''}">${x}</button>`).join('')}</div>
+ <div class="seg"><button data-med="0" class="${med?'':'on'}">还没吃药</button><button data-med="1" class="${med?'on':''}">已经吃药</button></div>
+ <input class="note" id="in" placeholder="备注，比如 头晕、没睡好" maxlength="30">
+ <button class="save" data-act="save">保存</button></div>
+ <div class="boxes"><button class="box" data-act="chart"><b>📈 血压曲线</b><div class="spark"><svg id="sp" aria-hidden="true"></svg></div><small>点开看完整曲线</small></button>
+ <button class="box" data-act="list"><b>📋 全部记录</b><small style="margin-top:8px;font-size:22px;color:var(--ink);font-weight:800">${S.recs.length} 次</small><small>${L?'最近 '+when(L.t).split(' ')[0]:'还没有'}</small></button></div>
+ <div class="ref"><b>参考标准</b>（中国高血压防治指南）<table><thead><tr><th></th><th class="s">高压</th><th class="a">低压</th></tr></thead><tbody>
+ <tr><td>${pill({c:'c0',t:'正常'},1)}</td><td>&lt;120</td><td>&lt;80</td></tr><tr><td>${pill({c:'c1',t:'正常高值'},1)}</td><td>120–139</td><td>80–89</td></tr>
+ <tr><td>${pill({c:'c2',t:'1级高血压'},1)}</td><td>140–159</td><td>90–99</td></tr><tr><td>${pill({c:'c3',t:'2级高血压'},1)}</td><td>160–179</td><td>100–109</td></tr>
+ <tr><td>${pill({c:'c3',t:'3级高血压'},1)}</td><td>≥180</td><td>≥110</td></tr><tr><td>${pill({c:'lo',t:'偏低'},1)}</td><td>&lt;90</td><td>&lt;60</td></tr></tbody></table>
+ <table style="max-width:260px"><thead><tr><th></th><th style="color:var(--pu)">脉率（次/分）</th></tr></thead><tbody><tr><td>${pill({c:'c0',t:'正常'},1)}</td><td>60–100</td></tr><tr><td>${pill({c:'lo',t:'偏慢'},1)}</td><td>&lt;60</td></tr><tr><td>${pill({c:'c2',t:'偏快'},1)}</td><td>&gt;100</td></tr></tbody></table>
+ 高压、低压不在同一级时，按更高的一级判断；脉率不影响血压的判断 · 仅供参考，以医生判断为准</div>`;
+ spark()}
+function spark(){const sv=$('#sp');if(!sv)return;const W=sv.clientWidth,H=sv.clientHeight,r=sorted().slice(-14);if(!W||r.length<2){sv.innerHTML='';return}
+ const lo=Math.min(...r.map(x=>x.dia))-5,hi=Math.max(...r.map(x=>x.sys))+5,x=i=>4+(W-8)*i/(r.length-1),y=v=>3+(H-6)*(1-(v-lo)/(hi-lo));
+ const p=f=>r.map((o,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(o[f]).toFixed(1)).join('');
+ sv.innerHTML=`<path d="${p('sys')}" fill="none" stroke="var(--sys)" stroke-width="2.4" stroke-linejoin="round"/><path d="${p('dia')}" fill="none" stroke="var(--dia)" stroke-width="2.4" stroke-linejoin="round"/>`}
+function chart(){const sv=$('#cv');if(!sv)return;const W=sv.clientWidth,H=sv.clientHeight;let r=sorted();
+ if(S.range){const f=new Date();f.setDate(f.getDate()-S.range);r=r.filter(o=>toDT(o.t)>=f)}
+ if(!r.length){sv.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="15" fill="var(--mute)">这段时间没有记录</text>`;return}
+ const L=38,R=12,T=14,B=28,lo=Math.min(50,...r.map(o=>o.dia))-5,hi=Math.max(160,...r.map(o=>o.sys))+5;
+ const f0=toDT(r[0].t),fl=toDT(r[r.length-1].t),t0=+new Date(f0.getFullYear(),f0.getMonth(),f0.getDate()),t1=+new Date(fl.getFullYear(),fl.getMonth(),fl.getDate()+1),x=o=>L+(W-L-R)*((+toDT(o.t))-t0)/(t1-t0),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+ let s=`<rect x="${L}" y="${y(Math.min(hi,999))}" width="${W-L-R}" height="${y(140)-y(hi)}" fill="var(--c2b)" opacity=".55"/>`;
+ for(let v=Math.ceil(lo/20)*20;v<=hi;v+=20)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`;
+ for(const [v,c,l] of [[140,'var(--sys)','140'],[90,'var(--dia)','90']])s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-dasharray="5 4" opacity=".7"/>`;
+ const days=(t1-t0)/864e5,step=days>60?14:days>20?7:days>8?2:1;let last=-99;
+ for(let d=new Date(t0);+d<=t1;d.setDate(d.getDate()+1)){const xx=L+(W-L-R)*(+new Date(d.getFullYear(),d.getMonth(),d.getDate())-t0)/(t1-t0);const xm=xx+(W-L-R)*864e5/(t1-t0)/2;if(xm-last<40)continue;if(((d-t0)/864e5|0)%step)continue;last=xm;s+=`<text x="${xm}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${d.getMonth()+1}/${d.getDate()}</text>`}
+ const p=f=>r.map((o,i)=>(i?'L':'M')+x(o).toFixed(1)+','+y(o[f]).toFixed(1)).join('');
+ s+=`<path d="${p('sys')}" fill="none" stroke="var(--sys)" stroke-width="2.6" stroke-linejoin="round"/><path d="${p('dia')}" fill="none" stroke="var(--dia)" stroke-width="2.6" stroke-linejoin="round"/>`;
+ for(const o of r){s+=`<circle cx="${x(o)}" cy="${y(o.sys)}" r="${o.id===sel?6:3.6}" fill="var(--sys)"/><circle cx="${x(o)}" cy="${y(o.dia)}" r="${o.id===sel?6:3.6}" fill="var(--dia)"/>`}
+ sv.innerHTML=s;sv.onclick=e=>{const b=sv.getBoundingClientRect(),px=e.clientX-b.left;let best=null,bd=1e9;for(const o of r){const dd=Math.abs(x(o)-px);if(dd<bd){bd=dd;best=o}}if(best){sel=best.id;chart();const lv=level(best.sys,best.dia);$('#ctip').innerHTML=`<b>${when(best.t)}</b>${best.slot?' · '+best.slot:''}<br><span style="color:var(--sys);font-weight:800;font-size:20px">${best.sys}</span> / <span style="color:var(--dia);font-weight:800;font-size:20px">${best.dia}</span>${best.pulse?` · 脉率 <b style="color:var(--pu)">${best.pulse}</b>`:''}<br>高压 ${pill(lvS(best.sys),1)} · 低压 ${pill(lvD(best.dia),1)}${best.pulse?' · 脉率 '+pill(lvP(best.pulse),1):''}${best.med?' · 已吃药':''}${best.note?'<br>'+esc(best.note):''}`}}}
+function renderChart(){$('#vCi').innerHTML=`<div class="top"><button class="ib" data-back aria-label="返回"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="d">血压曲线</span><span style="width:44px"></span></div>
+ <div class="rng">${[[7,'近一周'],[30,'近一月'],[90,'近三月'],[0,'全部']].map(([v,t])=>`<button data-r="${v}" class="${S.range===v?'on':''}">${t}</button>`).join('')}</div>
+ <div class="fig"><svg id="cv" role="img" aria-label="血压曲线"></svg></div>
+ <div class="leg"><span><i style="background:var(--sys)"></i>高压</span><span><i style="background:var(--dia)"></i>低压</span><span>虚线：140 / 90</span><span><i style="background:var(--c2b);height:10px"></i>高压超过140</span></div>
+ <div class="tip" id="ctip">点曲线上的点，看那一次的详细数字</div>`;setTimeout(chart,0)}
+function renderList(){const r=sorted().reverse();let h='',last='';
+ for(const o of r){const k=o.t.slice(0,10),d=toDT(o.t);if(k!==last){last=k;h+=`<div class="day">${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 周${WK[d.getDay()]}</div>`}const lv=level(o.sys,o.dia);
+  h+=`<button class="rec" data-edit="${o.id}"><span class="tm">${o.slot||''}<br>${pad(d.getHours())}:${pad(d.getMinutes())}</span><span class="v"><span class="s">${o.sys}</span> / <span class="a">${o.dia}</span>${o.pulse?`<small>♥${o.pulse}</small>`:''}<em>高压 ${lvS(o.sys).t} · 低压 ${lvD(o.dia).t}${o.pulse?' · 脉率 '+lvP(o.pulse).t:''}</em>${o.med||o.note?`<em>${o.med?'已吃药':''}${o.med&&o.note?' · ':''}${esc(o.note||'')}</em>`:''}</span><span class="lv ${lv.c}">${lv.t.replace(/（.*）/,'')}</span></button>`}
+ $('#vLi').innerHTML=`<div class="top"><button class="ib" data-back aria-label="返回"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="d">全部记录</span><span style="width:44px"></span></div>${h||'<p class="small" style="padding:30px">还没有记录</p>'}<p class="small" style="margin-top:12px">点任意一条可以修改或删除 · 看医生时可以直接给医生看这一页</p>`}
+function route(){const h=location.hash.slice(1);$('#vC').classList.toggle('hide',h!=='chart');$('#vL').classList.toggle('hide',h!=='list');document.body.style.overflow=h?'hidden':'';if(h==='chart')renderChart();if(h==='list')renderList();if(!h)render()}
+function openSheet(h){$('#sb').innerHTML=h;$('#sh').classList.remove('hide')}
+function closeSheet(){$('#sh').classList.add('hide')}
+const head=t=>`<div class="sht"><span style="width:44px"></span><h3>${t}</h3><button class="ib" data-x aria-label="关闭"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+let ed=null,delArm=false;
+function importText(t){try{const d=JSON.parse(t);if(!d||!d.recs)throw 0;S=d;save();closeSheet();route();toast('导入成功')}catch(e){toast('内容不对，没能导入')}}
+const ok3=(s,a,p)=>s>=50&&s<=260&&a>=30&&a<=180&&s>a&&(p==null||(p>=30&&p<=220));
+document.addEventListener('input',e=>{const id=e.target.id,M={is:['#ls',lvS,'标准 &lt;120'],ia:['#la',lvD,'标准 &lt;80'],ip:['#lp',lvP,'标准 60–100']}[id];if(!M)return;const v=parseInt(e.target.value);$(M[0]).innerHTML=isFinite(v)&&v>=30?pill(M[1](v),1):M[2]});
+document.addEventListener('click',async e=>{
+ if(e.target.id==='sh'){closeSheet();return}
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.x!=null){closeSheet();return}
+ if(d.back!=null){location.hash='';return}
+ if(d.slot){slot=d.slot;document.querySelectorAll('#app [data-slot]').forEach(b=>b.classList.toggle('on',b===t));return}
+ if(d.med){med=d.med==='1';document.querySelectorAll('#app [data-med]').forEach(b=>b.classList.toggle('on',b===t));return}
+ if(d.r!=null){S.range=+d.r;save();renderChart();return}
+ if(d.edit){ed=JSON.parse(JSON.stringify(S.recs.find(o=>o.id===d.edit)));openSheet(head('修改这一次')+`<div class="in3"><label class="s">高压<input id="es" inputmode="numeric" value="${ed.sys}"></label><label class="a">低压<input id="ea" inputmode="numeric" value="${ed.dia}"></label><label class="p">脉率<input id="ep" inputmode="numeric" value="${ed.pulse||''}"></label></div><label class="f">日期</label><button class="dbtn" data-act="edd" id="edb" style="margin-top:6px">${dLabel(ed.t.slice(0,10))}</button><div id="edc" class="hide"></div><label class="f">时间</label><div class="tm2"><select id="eh">${Array.from({length:24},(_,i)=>`<option${+ed.t.slice(11,13)===i?' selected':''}>${pad(i)}</option>`).join('')}</select><b>:</b><select id="em">${Array.from({length:60},(_,i)=>`<option${+ed.t.slice(14,16)===i?' selected':''}>${pad(i)}</option>`).join('')}</select></div><label class="f">备注<input class="t" id="en" value="${esc(ed.note||'')}"></label><button class="btn" data-act="saveed">保存</button><button class="btn dan" data-act="del">删除这一次</button>`);return}
+ if(d.pm){pickM=new Date(pickM.getFullYear(),pickM.getMonth()+ +d.pm,1);const box=$('#edc')&&!$('#edc').classList.contains('hide')?$('#edc'):$('#pk');box.innerHTML=calHTML(box.id==='edc'?ed.t.slice(0,10):selD);return}
+ if(d.pk){if($('#edc')&&!$('#edc').classList.contains('hide')){ed.t=d.pk+ed.t.slice(10);$('#edb').textContent=dLabel(d.pk);$('#edc').classList.add('hide');return}selD=d.pk;closeSheet();const b=$('#dbtn');if(b){b.textContent=dLabel(selD);b.classList.toggle('past',selD!==dkey(new Date()))}return}
+ const a=d.act;if(!a)return;
+ if(a==='pickd'){pickM=null;openSheet(head('选日期')+`<div id="pk">${calHTML(selD)}</div>`);return}
+ if(a==='edd'){pickM=null;const c=$('#edc');c.classList.toggle('hide');if(!c.classList.contains('hide'))c.innerHTML=calHTML(ed.t.slice(0,10));return}
+ if(a==='chart'){location.hash='chart';return}
+ if(a==='list'){location.hash='list';return}
+ if(a==='save'){const s=parseInt($('#is').value),di=parseInt($('#ia').value),pv=$('#ip').value.trim(),p=pv?parseInt(pv):null;
+  if(!isFinite(s)||!isFinite(di)){toast('高压和低压都要填');return}if(!ok3(s,di,p)){toast('数字好像不对，再看一下');return}
+  const dv=selD,nw=new Date();let when2;if(dv===dkey(nw))when2=stamp(nw);else{const[y,m,dd]=dv.split('-').map(Number);when2=stamp(new Date(y,m-1,dd,slot==='早上'?8:20,0))}
+  if(S.recs.some(o=>o.t.slice(0,10)===dv&&o.slot===slot&&dv!==dkey(nw)))toast('这天'+slot+'已经有一条了，又加了一条');
+  S.recs.push({id:uid(),t:when2,sys:s,dia:di,pulse:p,slot,med,note:$('#in').value.trim()});save();med=false;selD=dkey(new Date());render();if(dv!==dkey(nw))toast(`已保存到 ${+dv.slice(5,7)}月${+dv.slice(8)}日 ${slot}`);else toast('已保存');return}
+ if(a==='saveed'){const s=parseInt($('#es').value),di=parseInt($('#ea').value),pv=$('#ep').value.trim(),p=pv?parseInt(pv):null;if(!isFinite(s)||!isFinite(di)||!ok3(s,di,p)){toast('数字好像不对');return}
+  Object.assign(ed,{sys:s,dia:di,pulse:p,t:`${ed.t.slice(0,10)}T${$('#eh').value}:${$('#em').value}`,note:$('#en').value.trim()});const i=S.recs.findIndex(o=>o.id===ed.id);S.recs[i]=ed;save();closeSheet();route();return}
+ if(a==='del'){if(!delArm){delArm=true;t.textContent='再点一次确认删除';setTimeout(()=>{delArm=false;if(t.isConnected)t.textContent='删除这一次'},3000);return}delArm=false;S.recs=S.recs.filter(o=>o.id!==ed.id);save();closeSheet();route();return}
+ if(a==='bk'){openSheet(head('备份 / 换手机')+`<p class="small">数据只存在这台手机里。换手机之前先导出一份。</p><button class="btn" data-act="exp">导出全部数据</button><button class="btn ghost" data-act="imp">从文件导入</button><textarea class="t" id="bt" spellcheck="false"></textarea><button class="btn ghost" data-act="cp">复制</button><button class="btn ghost" data-act="ps">用粘贴的文字导入</button>`);$('#bt').value=JSON.stringify(S);return}
+ if(a==='exp'){const txt=JSON.stringify(S),dt=new Date(),name=`血压备份-${dt.getFullYear()}-${dt.getMonth()+1}-${dt.getDate()}.json`;
+  try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(err){if(err&&err.name==='AbortError')return}
+  try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(err){toast('请用下面的“复制”')}return}
+ if(a==='imp'){$('#fj').value='';$('#fj').click();return}
+ if(a==='cp'){try{await navigator.clipboard.writeText($('#bt').value);toast('已复制')}catch(err){$('#bt').select();toast('已选中，长按复制')}return}
+ if(a==='ps'){importText($('#bt').value);return}
+});
+$('#fj').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(f)});
+addEventListener('hashchange',route);
+const ro=new ResizeObserver(()=>{spark();if(location.hash==='#chart')chart()});ro.observe(document.body);
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+idb().then(load).then(route);
+}
+</script>
+</body>
+</html>

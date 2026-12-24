@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <title>妈妈记账</title>
 <style>
-:root{color-scheme:light;--bg:#fbf8f1;--card:#fff;--ink:#2d2a26;--mute:#8a8378;--line:#ece6da;--out:#df5148;--outf:#fdebe8;--in:#2e9d68;--inf:#e6f5ec;--pri:#2e9d68;--wx:#22b35e;--zfb:#2f7cf6;--yhk:#e8892c}
+:root{color-scheme:light;--bg:#fbf8f1;--card:#fff;--ink:#2d2a26;--mute:#8a8378;--line:#ece6da;--out:#df5148;--outf:#fdebe8;--in:#2e9d68;--inf:#e6f5ec;--pri:#2e9d68;--wx:#22b35e;--zfb:#2f7cf6;--yhk:#e8892c;--xyk:#8b5cf6}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"PingFang SC","Helvetica Neue",sans-serif}
 body{padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 28px);max-width:520px;margin:0 auto}
@@ -19,12 +19,25 @@ input,textarea{font:inherit;color:inherit}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px}
 .bal .l{font-size:14px;color:var(--mute)}
 .bal .big{font-size:38px;font-weight:800;letter-spacing:-.5px;line-height:1.15;margin:2px 0 12px}
-.accs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.accs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ad{font-size:14px;color:var(--mute);margin:-6px 0 12px}.ad b{white-space:nowrap}
 .acc{background:var(--bg);border-radius:14px;padding:9px 8px;text-align:left}
 .acc .n{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--mute)}
 .acc b{display:block;font-size:16px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dot{width:20px;height:20px;border-radius:7px;color:#fff;font-size:11px;font-weight:800;display:inline-grid;place-items:center;flex:none}
-.d-wx{background:var(--wx)}.d-zfb{background:var(--zfb)}.d-yhk{background:var(--yhk)}
+.d-wx{background:var(--wx)}.d-zfb{background:var(--zfb)}.d-yhk{background:var(--yhk)}.d-xyk{background:var(--xyk)}
+.acc .n{gap:4px;white-space:nowrap}.acc .n i{font-style:normal;margin-left:auto;font-size:11px;letter-spacing:-.3px;color:var(--pri);white-space:nowrap}
+.acts .b-tr{grid-column:1/-1;padding:12px 0;font-size:17px;background:var(--card);border:2px solid var(--line);color:var(--ink)}
+.chips.c2{grid-template-columns:repeat(2,1fr)}
+.rl{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;font-size:16px;border-top:1px solid var(--line)}
+.rl:first-of-type{border-top:0}.rl b{white-space:nowrap}
+.rl.end{border-top:2px solid var(--line);font-weight:700}.rl.end b{font-size:20px}
+.flt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.flt button{background:var(--bg);border:2px solid transparent;border-radius:12px;padding:7px 0;font-size:15px;color:var(--mute)}
+.flt button.on{border-color:var(--pri);background:var(--inf);color:var(--ink);font-weight:700}
+.rec .amt{text-align:right}.rec .amt small{text-align:right;font-weight:400;font-size:12.5px}
+.owe{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-2px 0 12px;font-size:15px;color:var(--mute)}
+.owe button{color:var(--pri);font-weight:700;padding:6px 4px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .acts button{border-radius:20px;padding:17px 0;font-size:20px;font-weight:800}
 .b-out{background:var(--out);color:#fff}.b-in{background:var(--in);color:#fff}
@@ -97,6 +110,7 @@ input,textarea{font:inherit;color:inherit}
 .btn.sm{display:inline-block;width:auto;padding:0 16px;margin:0;font-size:16px}
 .setrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .setrow span{flex:1;display:flex;align-items:center;gap:8px;font-size:16px}
+.setrow .dot{flex:none;display:inline-grid;gap:0;font-size:11px}
 .setrow input{width:140px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:9px 10px;font-size:17px;text-align:right;outline:0}
 .tagl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .tagl button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:15px}
@@ -140,11 +154,12 @@ textarea{width:100%;height:90px;margin-top:10px;border:1px solid var(--line);bor
 <div class="mask hide" id="sh"><div class="sheet" id="sb"></div></div>
 <input type="file" id="fj" accept=".json,application/json,text/plain" class="hide">
 <script>
-const ACC=[['wx','微信','微'],['zfb','支付宝','支'],['yhk','银行卡','卡']];
-const DOUT=[['进货','👗'],['餐饮','🍜'],['买菜','🥬'],['生活用品','🧻'],['化妆品','💄'],['衣服','👕'],['家里水电','💡'],['交通','🚌'],['话费','📱'],['贷款','🏠'],['保险','🛡️'],['信用卡','💳'],['机票','✈️'],['酒店','🏨'],['顺风车','🚗'],['压岁钱','🧧'],['借米','🤝'],['房租','🔑'],['希蓝电费','⚡'],['其他','📦']];
+const ACC=[['wx','微信','微'],['zfb','支付宝','支'],['yhk','银行卡','卡'],['xyk','招商信用卡','招']];
+const CC='xyk',CASH=ACC.filter(a=>a[0]!==CC);
+const DOUT=[['进货','👗'],['餐饮','🍜'],['买菜','🥬'],['生活用品','🧻'],['化妆品','💄'],['衣服','👕'],['家里水电','💡'],['交通','🚌'],['话费','📱'],['贷款','🏠'],['保险','🛡️'],['机票','✈️'],['酒店','🏨'],['顺风车','🚗'],['压岁钱','🧧'],['借米','🤝'],['房租','🔑'],['希蓝电费','⚡'],['其他','📦']];
 const DIN=[['希蓝店','👗'],['退休金','💰'],['转账','💸'],['其他','📦']];
-const DEF={ver:1,init:{wx:0,zfb:0,yhk:0},recs:[],cout:[],cin:[],lastAcc:'wx'};
-let ncE=null,S=JSON.parse(JSON.stringify(DEF)),db=null,ym=null,yy=null,nf=null,wd=null,pickM=null,calCtx='top';
+const DEF={ver:1,init:{wx:0,zfb:0,yhk:0,xyk:0},recs:[],cout:[],cin:[],lastAcc:'wx'};
+let ncE=null,S=JSON.parse(JSON.stringify(DEF)),db=null,ym=null,yy=null,nf=null,wd=null,pickM=null,calCtx='top',flt='all';
 const WD=()=>wd||today();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -159,14 +174,19 @@ const money=n=>(n<0?'-':'')+'¥'+r2(Math.abs(n)).toLocaleString('zh-CN',{maximum
 const sum=L=>L.reduce((s,r)=>s+r.a,0);
 const catsOf=t=>t==='out'?[...DOUT,...S.cout]:[...DIN,...S.cin];
 const POOL=['🍎','🎁','💊','🏥','🐶','📚','✂️','☕','🍰','🚕','⛽','🎓','💇','🧸','🌸','🧾','🍼','🎬','🎮','🧴','🪴','🐟','🥚','🍉','🧹','🎂','🏖️','🚇'];
-const OLD={'水电':'💡','工资':'💰','红包':'🧧','利息':'🏦'};
+const OLD={'信用卡':'💳','水电':'💡','工资':'💰','红包':'🧧','利息':'🏦'};
 const hashE=c=>{let h=0;for(const ch of c)h=(h*31+ch.codePointAt(0))>>>0;return POOL[h%POOL.length]};
 const emoOf=(t,c)=>{const f=catsOf(t).find(x=>x[0]===c)||catsOf(t==='out'?'in':'out').find(x=>x[0]===c);return f?f[1]:(OLD[c]||hashE(c))};
 const freeE=()=>{const used=new Set([...DOUT,...DIN,...S.cout,...S.cin].map(x=>x[1]));return POOL.find(e=>!used.has(e))||POOL[(S.cout.length+S.cin.length)%POOL.length]};
 function fixEmo(){[...S.cout,...S.cin].forEach(x=>{if(x[1]==='🏷️')x[1]=freeE()})}
 const accN=k=>(ACC.find(a=>a[0]===k)||['','?'])[1];
 const dot=k=>{const a=ACC.find(x=>x[0]===k);return `<span class="dot d-${k}">${a?a[2]:'?'}</span>`};
-const bal=k=>(S.init[k]||0)+S.recs.filter(r=>r.acc===k).reduce((s,r)=>s+(r.t==='in'?r.a:-r.a),0);
+/* 还款记录：{t:'tr',from,to,a}，只在账户之间挪钱，不算支出也不算收入 */
+const touch=(r,k)=>r.t==='tr'?r.from===k||r.to===k:r.acc===k;
+const eff=(r,k)=>r.t==='tr'?(r.to===k?r.a:0)-(r.from===k?r.a:0):r.acc===k?(r.t==='in'?r.a:-r.a):0;
+const bal=k=>r2((S.init[k]||0)+S.recs.reduce((s,r)=>s+eff(r,k),0));
+const balT=(k,b)=>k!==CC?money(b):b<0?'欠 '+money(-b):b>0?'多还了 '+money(b):money(0);
+const num=s=>parseFloat(String(s).replace(/[,，¥\s]/g,''));
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),1700)}
 function idb(){return new Promise(res=>{try{const r=indexedDB.open('ledger-app',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
 function load(){return new Promise(res=>{if(!db)return res();try{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>{if(q.result&&q.result.recs)S=Object.assign(JSON.parse(JSON.stringify(DEF)),q.result);res()};q.onerror=()=>res()}catch(e){res()}})}
@@ -180,14 +200,35 @@ function accLine(L,t){return `<div class="accline">${ACC.map(([k,n])=>{const v=s
 function recList(L){if(!L.length)return `<div class="empty">这个月还没记账，点上面的按钮开始</div>`;
  const g={};L.forEach(r=>(g[r.d]=g[r.d]||[]).push(r));
  return Object.keys(g).sort().reverse().map(d=>{const R=g[d].sort((a,b)=>b.ts-a.ts),o=sum(R.filter(r=>r.t==='out')),i=sum(R.filter(r=>r.t==='in'));
-  return `<div class="dayh"><span>${d===today()?'今天 · ':''}${dLabel(d)}</span><span>${o?'支出 '+money(o):''}${o&&i?' · ':''}${i?'收入 '+money(i):''}</span></div>`+R.map(r=>`<button class="rec" data-ed="${r.id}"><span class="e">${emoOf(r.t,r.cat)}</span><div><b>${esc(r.cat)}</b><small>${accN(r.acc)}${r.note?' · '+esc(r.note):''}</small></div><span class="amt ${r.t==='out'?'cout':'cin'}">${r.t==='out'?'−':'+'}${money(r.a)}</span></button>`).join('')}).join('')}
+  return `<div class="dayh"><span>${d===today()?'今天 · ':''}${dLabel(d)}</span><span>${o?'支出 '+money(o):''}${o&&i?' · ':''}${i?'收入 '+money(i):''}</span></div>`+R.map(r=>r.t==='tr'?trRow(r,`<span class="amt">${money(r.a)}</span>`):`<button class="rec" data-ed="${r.id}"><span class="e">${emoOf(r.t,r.cat)}</span><div><b>${esc(r.cat)}</b><small>${accN(r.acc)}${r.note?' · '+esc(r.note):''}</small></div><span class="amt ${r.t==='out'?'cout':'cin'}">${r.t==='out'?'−':'+'}${money(r.a)}</span></button>`).join('')}).join('')}
+const trRow=(r,amt)=>`<button class="rec" data-ed="${r.id}"><span class="e">💳</span><div><b>还${accN(CC)}</b><small>${accN(r.from)} → ${accN(r.to)}${r.note?' · '+esc(r.note):''}</small></div>${amt}</button>`;
+/* 对账 */
+function acct(k){
+ const m=curYM(),isCur=m===today().slice(0,7),cc=k===CC,init=S.init[k]||0;
+ const L=S.recs.filter(r=>touch(r,k)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.ts-b.ts);
+ const after={};let run=init,open=init;
+ L.forEach(r=>{run=r2(run+eff(r,k));after[r.id]=run;if(r.d<m+'-01')open=run});
+ const R=L.filter(r=>r.d.startsWith(m)),end=R.length?after[R[R.length-1].id]:open;
+ /* 对账里还款不单列：付钱的账户算支出，信用卡算收入 */
+ const by=t=>R.filter(r=>(eff(r,k)<0?'out':'in')===t),o=sum(by('out')),i=sum(by('in'));
+ const V=flt==='all'?R:by(flt),g={};V.forEach(r=>(g[r.d]=g[r.d]||[]).push(r));
+ const amt=r=>{const e=eff(r,k);return `<span class="amt ${e<0?'cout':'cin'}">${e<0?'−':'+'}${money(Math.abs(e))}<small>${cc?'':'余额 '}${balT(k,after[r.id])}</small></span>`};
+ const rows=Object.keys(g).sort().reverse().map(d=>`<div class="dayh"><span>${d===today()?'今天 · ':''}${dLabel(d)}</span></div>`+g[d].slice().reverse().map(r=>r.t==='tr'?trRow(r,amt(r)):`<button class="rec" data-ed="${r.id}"><span class="e">${emoOf(r.t,r.cat)}</span><div><b>${esc(r.cat)}</b><small>${r.t==='out'?'支出':'收入'}${r.note?' · '+esc(r.note):''}</small></div>${amt(r)}</button>`).join('')).join('');
+ $('#app').innerHTML=`<div class="top"><button class="back" data-act="home">‹ 返回</button><b class="tl">${dot(k)}${accN(k)}对账</b><span style="width:56px"></span></div>
+ <div class="card"><div class="mh"><button data-act="pm">‹</button><b>${ymLabel(m)}</b><button data-act="nm" ${isCur?'disabled':''}>›</button></div>
+  <div class="rl"><span>月初${cc?'':'余额'}</span><b>${balT(k,open)}</b></div>
+  <div class="rl"><span>支出</span><b class="cout">−${money(o)}</b></div>
+  <div class="rl"><span>收入</span><b class="cin">+${money(i)}</b></div>
+  <div class="rl end"><span>${isCur?'现在':'月末'}${cc?'':'余额'}</span><b>${balT(k,end)}</b></div></div>
+ <div class="card"><div class="flt">${[['all','全部'],['out','支出'],['in','收入']].map(([f,n])=>`<button data-flt="${f}" class="${f===flt?'on':''}">${n}</button>`).join('')}</div>${rows||'<div class="empty">这个月没有记录</div>'}</div>
+ <div class="foot">点一笔可以修改或删除<br><button data-act="set" style="padding:8px;font-size:15px">和实际对不上？去改余额</button></div>`}
 function home(){
  const m=curYM(),R=S.recs.filter(r=>r.d.startsWith(m)),O=R.filter(r=>r.t==='out'),I=R.filter(r=>r.t==='in');
  const o=sum(O),i=sum(I),tot=ACC.reduce((s,a)=>s+bal(a[0]),0),isCur=m===today().slice(0,7);
  $('#app').innerHTML=`<div class="top"><div class="tl"><button class="dbtn" data-act="pickd">${dLabel(WD())} <i>▾</i></button>${WD()!==today()?'<button class="tdy" data-act="gotoday">回到今天</button>':''}</div><button class="pill" data-act="set">⚙️ 设置</button></div>
- <div class="card bal"><div class="l">余额</div><div class="big">${money(tot)}</div>
-  <div class="accs">${ACC.map(([k,n])=>`<button class="acc" data-act="set"><span class="n">${dot(k)}${n}</span><b>${money(bal(k))}</b></button>`).join('')}</div></div>
- <div class="acts"><button class="b-out" data-new="out">－ 记支出</button><button class="b-in" data-new="in">＋ 记收入</button></div>
+ <div class="card bal"><div class="l">余额</div><div class="big">${money(tot)}</div>${bal(CC)?`<div class="ad">手里的钱 <b>${money(tot-bal(CC))}</b> · ${accN(CC)} <b class="${bal(CC)<0?'cout':'cin'}">${balT(CC,bal(CC))}</b></div>`:''}
+  <div class="accs">${ACC.map(([k,n])=>`<button class="acc" data-go="${k}"><span class="n">${dot(k)}${n}<i>对账 ›</i></span><b class="${k===CC&&bal(k)<0?'cout':''}">${balT(k,bal(k))}</b></button>`).join('')}</div></div>
+ <div class="acts"><button class="b-out" data-new="out">－ 记支出</button><button class="b-in" data-new="in">＋ 记收入</button><button class="b-tr" data-act="newtr">💳 还${accN(CC)}</button></div>
  <div class="card"><div class="mh"><button data-act="pm">‹</button><b>${ymLabel(m)}${isCur?'':''}</b><button data-act="nm" ${isCur?'disabled':''}>›</button></div>
   <div class="three"><div><small>收入</small><b class="cin">${money(i)}</b></div><div><small>支出</small><b class="cout">${money(o)}</b></div><div><small>余额</small><b>${money(i-o)}</b></div></div>
   <div class="sec">这个月每样花了多少</div>${catBars(O,'out')}
@@ -213,7 +254,7 @@ function year(){
  <div class="card"><div class="sec" style="margin-top:0">每个月花了多少</div>${ms.filter(x=>!cy||x[0]<=cm).map(([k,v])=>`<div class="mrow ${cy&&k===cm?'cur':''}"><span>${k}月</span><div class="tr"><i style="width:${v?Math.max(3,v/mx*100):0}%"></i></div><span>${money(v)}</span></div>`).join('')}</div>
  <div class="card"><div class="sec" style="margin-top:0">全年每样花了多少</div>${catBars(O,'out')}<div class="sec">从哪里花的</div>${accLine(R,'out')}</div>
  ${I.length?`<div class="card"><div class="sec" style="margin-top:0">全年收入</div>${catBars(I,'in')}<div class="sec">收入到哪里</div>${accLine(R,'in')}</div>`:''}`}
-function render(){(location.hash==='#year'?year:location.hash==='#list'?list:home)();}
+function render(){const h=location.hash.slice(5);if(location.hash.startsWith('#acc-')&&ACC.some(a=>a[0]===h)){acct(h);return}(location.hash==='#year'?year:location.hash==='#list'?list:home)();}
 function calHTML(sel){const t=new Date(),tk=today();pickM=pickM||new Date(+sel.slice(0,4),+sel.slice(5,7)-1,1);const y=pickM.getFullYear(),m=pickM.getMonth(),f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),has=new Set(S.recs.map(r=>r.d));let c='';for(let i=0;i<f;i++)c+='<span></span>';
  for(let d=1;d<=n;d++){const k=ds(new Date(y,m,d));c+=`<button data-pk="${k}" class="${k===sel?'on':''}${k===tk?' td':''}${has.has(k)?' has':''}" ${k>tk?'disabled':''}>${d}</button>`}
  const ago=n=>{const x=new Date();x.setDate(x.getDate()-n);return ds(x)};
@@ -228,7 +269,7 @@ function openRec(t,r){
  nf=r?{id:r.id,t:r.t,a:r.a,acc:r.acc,cat:r.cat,d:r.d,note:r.note||''}:{t,a:'',acc:S.lastAcc||'wx',cat:null,d:WD(),note:''};
  openSheet(head(r?'修改这一笔':'记一笔')+`<div class="seg"><button class="o ${nf.t==='out'?'on':''}" data-t="out">支出</button><button class="i ${nf.t==='in'?'on':''}" data-t="in">收入</button></div>
  <div class="amtbox"><span>¥</span><input id="am" inputmode="decimal" placeholder="0" value="${nf.a}"></div>
- <div class="lab" id="accl">${nf.t==='out'?'用什么付的':'钱到了哪里'}</div><div class="chips">${ACC.map(([k,n])=>`<button class="chip ${k===nf.acc?'on':''}" data-acc="${k}">${dot(k)}${n}</button>`).join('')}</div>
+ <div class="lab" id="accl">${nf.t==='out'?'用什么付的':'钱到了哪里'}</div><div class="chips c2">${ACC.map(([k,n])=>`<button class="chip ${k===nf.acc?'on':''}" data-acc="${k}">${dot(k)}${n}</button>`).join('')}</div>
  <div class="lab" id="catl">${nf.t==='out'?'花在什么上':'什么钱'}</div><div class="grid" id="cg">${catGrid()}</div>
  <div class="hide" id="nc"><div class="newcat"><input class="txt" id="nci" placeholder="写上名字，比如 看病" style="margin:0"><button class="btn sm" data-act="savec">添加</button></div><div class="lab">选一个图标</div><div class="epick" id="ep"></div></div>
  <div class="lab">哪一天</div><div class="date" id="dr">${dateRow()}</div><div id="rc" class="calbox hide"></div>
@@ -237,8 +278,21 @@ function openRec(t,r){
  ${r?`<button class="btn del" data-act="delrec">删除这一笔</button>`:''}`);
  if(!r)setTimeout(()=>{try{$('#am').focus()}catch(e){}},60)}
 function setType(t){nf.t=t;nf.cat=null;document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#cg').innerHTML=catGrid();$('#accl').textContent=t==='out'?'用什么付的':'钱到了哪里';$('#catl').textContent=t==='out'?'花在什么上':'什么钱';$('#sv').classList.toggle('red',t==='out');$('#nc').classList.add('hide')}
-function openSet(){openSheet(head('设置')+`<div class="lab">现在每个账户里有多少钱</div><p class="small" style="margin-bottom:8px">第一次用的时候，看一下微信、支付宝、银行卡里各有多少钱，填进来。以后对不上了，也可以在这里改。</p>
- ${ACC.map(([k,n])=>`<div class="setrow"><span>${dot(k)}${n}</span><input data-bal="${k}" inputmode="decimal" value="${r2(bal(k))}"></div>`).join('')}
+/* 还信用卡 */
+function openTr(r){
+ nf=r?{id:r.id,t:'tr',a:r.a,from:r.from,d:r.d,note:r.note||''}:{t:'tr',a:'',from:'zfb',d:WD(),note:''};
+ const b=bal(CC);
+ openSheet(head(r?'修改这笔还款':'还'+accN(CC))+`<div class="amtbox"><span>¥</span><input id="am" inputmode="decimal" placeholder="0" value="${nf.a}"></div>
+ ${!r&&b<0?`<div class="owe"><span>现在欠 <b class="cout">${money(-b)}</b></span><button data-act="payall">全部还清</button></div>`:''}
+ <div class="lab">用哪里的钱还</div><div class="chips">${CASH.map(([k,n])=>`<button class="chip ${k===nf.from?'on':''}" data-fr="${k}">${dot(k)}${n}</button>`).join('')}</div>
+ <div class="lab">哪一天</div><div class="date" id="dr">${dateRow()}</div><div id="rc" class="calbox hide"></div>
+ <input class="txt" id="nt" placeholder="备注（可以不写）" value="${esc(nf.note)}">
+ <p class="small">刷卡的时候已经算过支出了，所以还款不会再算一次支出。</p>
+ <button class="btn" data-act="savetr">保存</button>
+ ${r?`<button class="btn del" data-act="delrec">删除这一笔</button>`:''}`);
+ if(!r)setTimeout(()=>{try{$('#am').focus()}catch(e){}},60)}
+function openSet(){openSheet(head('设置')+`<div class="lab">现在每个账户里有多少钱</div><p class="small" style="margin-bottom:8px">第一次用的时候，看一下微信、支付宝、银行卡里各有多少钱，填进来。招商信用卡填现在一共欠多少，不用加负号。以后对不上了，也可以在这里改。</p>
+ ${ACC.map(([k,n])=>`<div class="setrow"><span>${dot(k)}${n}${k===CC?'欠款':''}</span><input data-bal="${k}" inputmode="decimal" value="${k===CC?(-bal(k)||0):bal(k)}"></div>`).join('')}
  <button class="btn" data-act="savebal">保存余额</button>
  ${S.cout.length||S.cin.length?`<div class="lab" style="margin-top:16px">自己加的分类（点一下删除）</div><div class="tagl">${S.cout.map(([c,e])=>`<button data-delc="out|${esc(c)}">${e} ${esc(c)}<i>×</i></button>`).join('')}${S.cin.map(([c,e])=>`<button data-delc="in|${esc(c)}">${e} ${esc(c)}（收入）<i>×</i></button>`).join('')}</div>`:''}
  <button class="btn ghost" data-act="bk" style="margin-top:14px">备份 / 换手机</button>`)}
@@ -248,7 +302,10 @@ document.addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
  if(d.x!=null){closeSheet();return}
  if(d.new){openRec(d.new);return}
- if(d.ed){const r=S.recs.find(x=>x.id===d.ed);if(r)openRec(null,r);return}
+ if(d.ed){const r=S.recs.find(x=>x.id===d.ed);if(r)(r.t==='tr'?openTr(r):openRec(null,r));return}
+ if(d.go){flt='all';location.hash='acc-'+d.go;return}
+ if(d.flt){flt=d.flt;render();return}
+ if(d.fr){nf.from=d.fr;document.querySelectorAll('[data-fr]').forEach(b=>b.classList.toggle('on',b===t));return}
  if(d.t){setType(d.t);return}
  if(d.acc){nf.acc=d.acc;document.querySelectorAll('[data-acc]').forEach(b=>b.classList.toggle('on',b===t));return}
  if(d.cat){nf.cat=d.cat;document.querySelectorAll('#cg [data-cat]').forEach(b=>b.classList.toggle('on',b===t));return}
@@ -276,7 +333,13 @@ document.addEventListener('click',async e=>{
   S.lastAcc=nf.acc;const wasEdit=!!nf.id;save();closeSheet();if(!wasEdit&&rec.d.slice(0,7)!==curYM())ym=rec.d.slice(0,7)===today().slice(0,7)?null:rec.d.slice(0,7);render();toast(wasEdit?'已修改':'记好了');return}
  if(a==='delrec'){if(!t.classList.contains('sure')){t.classList.add('sure');t.textContent='再点一次确认删除';return}S.recs=S.recs.filter(x=>x.id!==nf.id);save();closeSheet();render();toast('已删除');return}
  if(a==='set'){openSet();return}
- if(a==='savebal'){let ok=true;document.querySelectorAll('[data-bal]').forEach(i=>{const v=parseFloat(i.value.replace(/[,，¥\s]/g,''));if(!isFinite(v)){ok=false;return}const k=i.dataset.bal;S.init[k]=r2((S.init[k]||0)+v-bal(k))});if(!ok){toast('请填数字');return}save();closeSheet();render();toast('余额已保存');return}
+ if(a==='newtr'){openTr();return}
+ if(a==='payall'){$('#am').value=-bal(CC);return}
+ if(a==='savetr'){const v=r2(num($('#am').value));if(!isFinite(v)||v<=0){toast('先填多少钱');$('#am').focus();return}
+  const i=nf.id?S.recs.findIndex(x=>x.id===nf.id):-1,rec={id:nf.id||(Date.now().toString(36)+Math.random().toString(36).slice(2,6)),t:'tr',a:v,from:nf.from,to:CC,d:nf.d,note:$('#nt').value.trim(),ts:i>=0?S.recs[i].ts:Date.now()};
+  if(i>=0)S.recs[i]=rec;else S.recs.push(rec);
+  save();closeSheet();if(i<0&&rec.d.slice(0,7)!==curYM())ym=rec.d.slice(0,7)===today().slice(0,7)?null:rec.d.slice(0,7);render();toast(i>=0?'已修改':'还款记好了');return}
+ if(a==='savebal'){const B=[...document.querySelectorAll('[data-bal]')].map(i=>[i.dataset.bal,num(i.value)]);if(B.some(x=>!isFinite(x[1]))){toast('请填数字');return}B.forEach(([k,v])=>{S.init[k]=r2((S.init[k]||0)+(k===CC?-v:v)-bal(k))});save();closeSheet();render();toast('余额已保存');return}
  if(a==='bk'){openSheet(head('备份 / 换手机')+`<p class="small">账本只存在这台手机里。换手机之前，先导出一份备份。</p><button class="btn" data-act="exp">导出全部数据</button><button class="btn ghost" data-act="imp">从文件导入</button><textarea id="bt" spellcheck="false"></textarea><button class="btn ghost" data-act="cp">复制</button><button class="btn ghost" data-act="ps">用粘贴的文字导入</button>`);$('#bt').value=JSON.stringify(S);return}
  if(a==='exp'){const txt=JSON.stringify(S),name=`记账备份-${today()}.json`;
   try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(err){if(err&&err.name==='AbortError')return}

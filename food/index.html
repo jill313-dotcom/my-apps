@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="美食😋">
+<title>美食😋</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light;--bg:#ffeadd;--card:#fffcfa;--ink:#4a2a1f;--soft:#85604f;--line:#f2d5c4;--hot:#c8432a;--btn:#ffb48c;--tint:#ffdcc7;--tick:#e2623f}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,"PingFang SC",sans-serif;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit;border:0;background:none;padding:0;border-radius:0;min-width:0}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+main,nav{max-width:430px;margin:auto}
+main{padding:calc(20px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;margin:0 4px 18px}
+h1{font-size:30px;font-weight:700}
+.main{background:var(--btn);color:var(--ink);font-weight:600;border-radius:12px;min-height:44px;padding:0 18px}
+.main:disabled{opacity:.4}
+.trip{background:var(--card);border-radius:16px;margin-bottom:14px;padding:0 16px}
+.head{position:sticky;top:env(safe-area-inset-top);z-index:2;background:var(--card);border-radius:16px;width:100%;display:flex;align-items:baseline;gap:10px;text-align:left;padding:16px 0 14px}
+.date{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{color:var(--soft);font-size:14px}
+.head .count{margin-left:auto;font-size:19px;color:var(--soft);white-space:nowrap}
+.head .sum{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.bags{display:flex;gap:8px;padding-bottom:16px}
+.bags .chip{flex:1;font-size:16px;padding:0 6px}
+h2{font-size:15px;font-weight:600;display:flex;justify-content:space-between;padding:14px 0 4px;border-top:1px solid var(--line)}
+h2 span{color:var(--soft);font-weight:400}
+.row{display:flex;margin:0 -16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.cell{flex:0 0 100%;min-width:0;display:flex;align-items:center;min-height:46px;padding:0 16px;scroll-snap-align:start}
+.act{flex:0 0 88px;background:var(--tint);font-weight:600}
+.del{background:var(--hot);color:#fff;scroll-snap-align:end}
+.plus{font-size:26px;color:var(--soft);line-height:1}
+.tick{width:44px;height:44px;margin-left:-10px;flex:none;display:grid;place-items:center}
+.tick i{width:22px;height:22px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center}
+.on i{background:var(--tick);border-color:var(--tick)}
+.on i:after{content:"";width:9px;height:5px;border:solid var(--card);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.name{text-align:left;min-height:44px;overflow-wrap:anywhere}
+.name small{color:var(--soft);font-size:13px;margin-left:6px}
+.dots{flex:1;min-width:14px;border-bottom:2px dotted var(--line);margin:6px 8px 0}
+.yuan{color:var(--soft);font-size:14px}
+.price{width:58px;height:44px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+input::placeholder{color:var(--soft);opacity:1;font-weight:400}
+.add{display:flex;align-items:center;gap:8px;padding:4px 0 12px}
+.add input{flex:1;height:44px;background:var(--bg);border-radius:10px;padding:0 12px}
+.second{background:var(--tint);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600;white-space:nowrap}
+.foot{display:flex;justify-content:space-between;padding-bottom:8px}
+.text{color:var(--soft);font-size:15px;min-height:44px}
+nav{position:fixed;inset:auto 0 0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;height:56px;color:var(--soft);font-weight:600}
+nav [aria-current=page]{color:var(--hot);box-shadow:inset 0 3px var(--hot)}
+.rank{display:flex;align-items:center;min-height:52px;border-top:1px solid var(--line);gap:12px}
+.rank:first-child{border:0}
+.rank b{font-variant-numeric:tabular-nums}.rank>:last-child{margin-left:auto;white-space:nowrap}
+.panel{background:var(--card);border-radius:16px;padding:4px 16px;margin:10px 0 24px}
+h3{font-size:18px;margin:0 4px}
+.wide{width:100%;margin-bottom:22px}
+dialog{border:0;padding:20px 16px calc(16px + env(safe-area-inset-bottom));width:100%;max-width:430px;margin:auto auto 0;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;max-height:88dvh;overflow:auto}
+dialog::backdrop{background:#4a2a1f80}
+dialog .top{margin:0 0 14px}dialog h1{font-size:22px;outline:0}
+label{display:block;font-size:14px;color:var(--soft);margin-bottom:14px}
+label input{display:block;width:100%;height:46px;background:var(--bg);color:var(--ink);border-radius:10px;padding:0 12px;font-size:17px;margin-top:4px;-webkit-appearance:none}
+.group{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+.chip{border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px}
+.chip small{color:var(--soft);margin-left:4px}
+.chip[aria-pressed=true]{background:var(--tint);border-color:var(--tick)}
+.chip[aria-pressed=true] small{color:inherit}
+dialog:has(.stick){padding-bottom:0}.stick{position:sticky;bottom:0;background:var(--card);padding:10px 0 calc(16px + env(safe-area-inset-bottom))}.stick .main{width:100%;min-height:50px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));background:var(--ink);color:var(--card);border-radius:12px;padding:0 16px;display:flex;align-items:center;gap:16px;min-height:46px;white-space:nowrap;max-width:92vw}
+#toast[hidden]{display:none}#toast button{font-weight:700;min-height:44px;text-decoration:underline}
+.backup{display:flex;justify-content:center;gap:28px;padding-top:6px}.backup button{font-size:13px;color:var(--soft);min-height:44px;padding:0 8px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav><button data-a="tab" data-v="trips">行程</button><button data-a="tab" data-v="rank">常带排行</button></nav>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+const KEY='daicai-v1', $=s=>document.querySelector(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const mk=(name,price=null,note='',got=true)=>({id:uid(),name,price,note,got});
+const seed=()=>[
+ {id:uid(),date:'2026-10',items:[mk('蚬子+扇贝+蛏子'),mk('牛蛙'),mk('肠粉',23),mk('热卤'),mk('烤冷面'),mk('蒸鸡爪'),mk('蒜香排骨',40),mk('章鱼小丸子'),mk('至尊卷饼',20),mk('芙蓉饼',null,'保温袋'),
+  ...['玛歌茉莉','珊珊麻辣烫','酸菜鱼','喜家德 虾水饺'].map(n=>mk(n,null,'',false))]},
+ {id:uid(),date:'2026-12-23',items:[...['蚬子+扇贝+牛蛙','毛血旺','紫燕百味鸡','肠粉','热卤','卷凉皮'].map(n=>mk(n)),
+  ...['烤冷面酸菜包子','豆皮黄瓜萝卜','辣炒猪蹄'].map(n=>mk(n,null,'',false))]}];
+let trips;try{trips=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(!Array.isArray(trips))trips=seed();
+let tab='trips',open=new Set(),picked=new Set(),ctx=null,undoData=null,timer;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(trips))}catch{toast('没能保存，手机存储可能满了')}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sorted=()=>[...trips].sort((a,b)=>b.date.localeCompare(a.date));
+const label=d=>{const[y,m,x]=d.split('-');return x?`${+m}.${+x}`:`${+m}月`};
+const sum=t=>Math.round(t.items.reduce((s,i)=>s+(i.got&&i.price!=null?i.price:0),0)*100)/100;
+const parts=n=>n.split(/[+＋]/).map(s=>s.trim()).filter(Boolean);
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>=0?n:null};
+sorted().slice(0,1).forEach(t=>open.add(t.id));
+
+function stats(){ // 每次行程同一道菜只算一次；"A+B" 拆开算
+ const m=new Map;
+ for(const t of sorted()){const seen=new Set;
+  for(const i of t.items)for(const n of parts(i.name)){
+   const s=m.get(n)||{name:n,got:0,want:0};m.set(n,s);
+   const k=i.got+n;if(!seen.has(k)){seen.add(k);i.got?s.got++:s.want++}}}
+ return[...m.values()].sort((a,b)=>b.got-a.got||b.want-a.want)}
+
+const row=i=>`<div class="row" data-i="${i.id}"><div class="cell">${i.got?`<button class="tick ${i.done?'on':''}" data-a="tick" aria-pressed="${!!i.done}" aria-label="${esc(i.name)} 已订"><i></i></button>`:`<button class="tick plus" data-a="move" aria-label="把${esc(i.name)}挪到带了">+</button>`}<button class="name" data-a="edit">${esc(i.name)}${i.note?`<small>${esc(i.note)}</small>`:''}</button><span class="dots"></span><span class="yuan">¥</span><input class="price" inputmode="decimal" placeholder="填价" aria-label="${esc(i.name)}价格" value="${i.price??''}"></div><button class="act" data-a="move">${i.got?'没带':'带了'}</button><button class="act del" data-a="del">删除</button></div>`;
+const BAGS=['白色保温包','阿妈保温包'];
+const boxes=t=>t.items.filter(i=>i.got).length;
+const parse=v=>{const m=v.match(/^(.*?\D)\s*[¥￥]?(\d+(?:\.\d+)?)元?$/),n=m?m[1].replace(/[¥￥\s]+$/,''):'';return n?[n,+m[2]]:[v,null]};
+function section(t,got){const L=t.items.filter(i=>i.got===got);
+ return`<h2>${got?'带了':'想带没带'}<span>${L.length} 盒</span></h2>${L.map(row).join('')}<form class="add" data-got="${got?1:0}"><input placeholder="加一盒，如 肠粉23" aria-label="${got?'加到带了':'加到想带没带'}" enterkeyhint="done"><button class="second">添加</button></form>`}
+function trip(t){const o=open.has(t.id);
+ return`<section class="trip" data-t="${t.id}"><button class="head" data-a="toggle" aria-expanded="${o}"><span class="date">${label(t.date)}</span><span class="sub">${t.date.slice(0,4)}</span><span class="count">${boxes(t)}${o?'盒':'样'}</span><span class="sum">¥${sum(t)}</span></button><div class="bags">${BAGS.map(b=>`<button class="chip" data-a="bag" data-n="${b}" aria-pressed="${(t.bags||[]).includes(b)}">${b}</button>`).join('')}</div>${o?`${section(t,true)}${section(t,false)}<div class="foot"><button class="text" data-a="pick">从常带里加</button><button class="text" data-a="tripedit">改日期或删除</button></div>`:''}</section>`}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.v===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ if(tab==='trips')$('#app').innerHTML=`<div class="top"><h1>美食😋</h1><button class="main" data-a="new">新行程</button></div>${sorted().map(trip).join('')||'<p class="sub">还没有行程，点右上角「新行程」开始。</p>'}${trips.some(t=>open.has(t.id))?'':'<div class="backup"><button data-a="backup">备份</button><button data-a="restore">从备份恢复</button></div>'}`;
+ else{const s=stats(),g=s.filter(x=>x.got),w=s.filter(x=>!x.got),f=g.filter(x=>x.got>1);
+  $('#app').innerHTML=`<div class="top"><h1>常带排行</h1></div>${f.length?`<button class="main wide" data-a="newfreq">把常带的 ${f.length} 盒加进新行程</button>`:''}<h3>带得最多</h3><div class="panel">${g.map(x=>`<div class="rank"><span>${esc(x.name)}</span><b>${x.got} 次</b></div>`).join('')||'<p class="rank">还没有记录</p>'}</div>${w.length?`<h3>想带，还没带过</h3><div class="panel">${w.map(x=>`<div class="rank"><span>${esc(x.name)}</span><span class="sub">想了 ${x.want} 次</span></div>`).join('')}</div>`:''}`}
+}
+function toast(msg,undo){undoData=undo||null;$('#toast').innerHTML=`<span>${esc(msg)}</span>${undo?'<button data-a="undo">撤销</button>':''}`;$('#toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,5000)}
+const show=h=>{$('#dlg').innerHTML=h;if(!$('#dlg').open)$('#dlg').showModal()};
+const head=t=>`<div class="top"><h1 tabindex="-1" autofocus>${t}</h1><button class="text" data-a="close">取消</button></div>`;
+function picker(){
+ const s=stats(),t=trips.find(t=>t.id===ctx.trip),have=new Set(t?t.items.flatMap(i=>parts(i.name)):[]),L=s.filter(x=>!have.has(x.name));
+ const chip=x=>`<button class="chip" data-a="chip" data-n="${esc(x.name)}" aria-pressed="${picked.has(x.name)}">${esc(x.name)}${x.got>1?`<small>${x.got}次</small>`:''}</button>`;
+ const f=L.filter(x=>x.got>1),o=L.filter(x=>x.got===1),w=L.filter(x=>!x.got),n=picked.size+ctx.extra.length;
+ const grp=(name,a,k)=>a.length?`<div class="group">${name}<button class="text" data-a="all" data-k="${k}">全选</button></div><div class="chips">${a.map(chip).join('')}</div>`:'';
+ ctx.groups={f,o,w};const y=$('#dlg').scrollTop;
+ show(`${head(t?'加到 '+label(t.date):'新行程')}${t?'':`<label>日期<input type="date" id="nd" value="${ctx.date}"></label>`}<form class="add" id="nf"><input id="nn" value="${esc(ctx.draft||'')}" placeholder="写一个新的，如 肠粉23" aria-label="写一个新的菜" enterkeyhint="done"><button class="second">添加</button></form>${ctx.extra.length?`<div class="chips">${ctx.extra.map((x,k)=>`<button class="chip" data-a="unextra" data-k="${k}" aria-pressed="true">${esc(x[0])}${x[1]!=null?`<small>¥${x[1]}</small>`:''}</button>`).join('')}</div>`:''}${grp('常带',f,'f')}${grp('上回想带没带成',w,'w')}${grp('带过一次',o,'o')}<div class="stick"><button class="main" data-a="create" ${t&&!n?'disabled':''}>${t?`加 ${n} 盒`:n?`建行程，带 ${n} 盒`:'建空行程'}</button></div>`);$('#dlg').scrollTop=y}
+function startNew(freq){const d=new Date;ctx={extra:[],date:[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};picked=new Set(freq?stats().filter(x=>x.got>1).map(x=>x.name):[]);picker()}
+async function backup(){
+ const d=new Date,name=`美食备份-${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`,f=new File([JSON.stringify({app:'meishi',version:1,trips})],name,{type:'application/json'});
+ if(navigator.maxTouchPoints&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function readBackup(text){ // 只取认识的内容，格式不对就报错
+ const d=JSON.parse(text);if(d.app!=='meishi'||!Array.isArray(d.trips))throw 0;
+ return d.trips.map(t=>{if(!/^\d{4}-\d\d(-\d\d)?$/.test(t.date)||!Array.isArray(t.items))throw 0;
+  return{id:uid(),date:t.date,bags:BAGS.filter(b=>(t.bags||[]).includes(b)),items:t.items.map(i=>{if(typeof i.name!=='string'||!i.name)throw 0;
+   return{...mk(i.name,typeof i.price==='number'&&i.price>=0?i.price:null,String(i.note||''),!!i.got),done:!!i.done}})}})}
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const b=readBackup(await f.text());ctx={restore:b};show(`${head('从备份恢复')}<p style="margin-bottom:18px">备份里有 ${b.length} 次行程，会换掉这台手机上现在的 ${trips.length} 次。</p><button class="main" style="width:100%" data-a="dorestore">恢复</button>`)}
+ catch{toast('这个文件不是美食的备份')}});
+const snap=()=>JSON.stringify(trips);
+document.addEventListener('click',e=>{
+ if(e.target===$('#dlg')){$('#dlg').close();return}
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const t=trips.find(t=>t.id===b.closest('[data-t]')?.dataset.t),i=t?.items.find(i=>i.id===b.closest('[data-i]')?.dataset.i);
+ const done=()=>{save();$('#dlg').close();render()};
+ ({tab(){tab=b.dataset.v;render();scrollTo(0,0)},
+ toggle(){open.has(t.id)?open.delete(t.id):open.add(t.id);render()},
+ tick(){i.done=!i.done;save();b.classList.toggle('on',i.done);b.setAttribute('aria-pressed',i.done)},
+ move(){const u=snap();i.got=!i.got;i.done=false;save();render();toast(`${i.name} 挪到「${i.got?'带了':'想带没带'}」`,u)},
+ del(){const u=snap();t.items=t.items.filter(x=>x!==i);save();render();toast(`已删除 ${i.name}`,u)},
+ bag(){const n=b.dataset.n,a=t.bags||[];t.bags=a.includes(n)?a.filter(x=>x!==n):[...a,n];save();b.setAttribute('aria-pressed',t.bags.includes(n))},
+ backup(){backup()},restore(){$('#file').click()},
+ dorestore(){const u=snap(),n=ctx.restore.length;trips=ctx.restore;open.clear();done();toast(`已恢复 ${n} 次行程`,u)},
+ unextra(){ctx.extra.splice(+b.dataset.k,1);picker()},
+ edit(){ctx={trip:t.id,item:i.id};show(`${head('改这样菜')}<label>菜名<input id="en" value="${esc(i.name)}"></label><label>价格<input id="ep" inputmode="decimal" value="${i.price??''}"></label><label>备注<input id="eo" placeholder="如 保温袋" value="${esc(i.note)}"></label><button class="main" style="width:100%" data-a="saveitem">保存</button><button class="text" style="width:100%" data-a="delitem">删除这样菜</button>`)},
+ saveitem(){const x=trips.find(t=>t.id===ctx.trip).items.find(i=>i.id===ctx.item),n=$('#en').value.trim();if(!n)return $('#en').focus();x.name=n;x.price=num($('#ep').value);x.note=$('#eo').value.trim();done()},
+ delitem(){const u=snap(),x=trips.find(t=>t.id===ctx.trip);x.items=x.items.filter(i=>i.id!==ctx.item);done();toast('已删除',u)},
+ tripedit(){ctx={trip:t.id};show(`${head('改行程')}<label>日期${t.date.length<10?'（现在只有月份）':''}<input type="date" id="td" value="${t.date.length<10?'':t.date}"></label><button class="main" style="width:100%" data-a="savetrip">保存</button><button class="text" style="width:100%" data-a="deltrip">删除整次行程</button>`)},
+ savetrip(){const v=$('#td').value;if(v)trips.find(t=>t.id===ctx.trip).date=v;done()},
+ deltrip(){const u=snap();trips=trips.filter(t=>t.id!==ctx.trip);done();toast('行程已删除',u)},
+ undo(){trips=JSON.parse(undoData);save();render();$('#toast').hidden=true},
+ 'new'(){startNew(false)},newfreq(){startNew(true)},
+ pick(){ctx={extra:[],trip:t.id};picked=new Set;picker()},
+ chip(){const n=b.dataset.n;picked.has(n)?picked.delete(n):picked.add(n);picker()},
+ all(){const a=ctx.groups[b.dataset.k],full=a.every(x=>picked.has(x.name));a.forEach(x=>full?picked.delete(x.name):picked.add(x.name));picker()},
+ create(){const d=$('#nn').value.trim();if(d)ctx.extra.push(parse(d));let x=trips.find(t=>t.id===ctx.trip);if(!x){x={id:uid(),date:ctx.date,items:[]};trips.push(x);open=new Set([x.id])}
+  stats().filter(s=>picked.has(s.name)).forEach(s=>x.items.push(mk(s.name)));ctx.extra.forEach(a=>x.items.push(mk(...a)));tab='trips';done()},
+ close(){$('#dlg').close()}})[b.dataset.a]()});
+document.addEventListener('input',e=>{
+ if(e.target.id==='nn'){ctx.draft=e.target.value;const c=$('#dlg [data-a=create]');if(ctx.trip)c.disabled=!e.target.value.trim()&&!picked.size&&!ctx.extra.length}
+ if(e.target.id==='nd'&&e.target.value)ctx.date=e.target.value;
+ if(!e.target.matches('.price'))return;
+ const s=e.target.closest('.trip'),t=trips.find(t=>t.id===s.dataset.t);
+ t.items.find(i=>i.id===e.target.closest('.row').dataset.i).price=num(e.target.value);save();
+ s.querySelector('.sum').textContent='¥'+sum(t)});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=f.querySelector('input').value.trim();if(!v)return;
+ if(f.id==='nf'){ctx.extra.push(parse(v));ctx.draft='';picker();$('#nn').focus();return}
+ const id=f.closest('.trip').dataset.t;
+ trips.find(t=>t.id===id).items.push(mk(...parse(v),'',f.dataset.got==='1'));save();render();
+ $(`[data-t="${id}"] form[data-got="${f.dataset.got}"] input`).focus()});
+render();
+</script>
+</body>
+</html>

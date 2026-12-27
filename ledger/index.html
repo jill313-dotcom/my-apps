@@ -51,11 +51,20 @@ input,textarea{font:inherit;color:inherit}
 .three b{font-size:18px;white-space:nowrap}
 .cout{color:var(--out)}.cin{color:var(--in)}
 .sec{font-size:14px;color:var(--mute);margin:14px 0 6px;font-weight:600}
-.bar{display:grid;grid-template-columns:24px 64px 1fr auto;align-items:center;gap:8px;padding:6px 0;font-size:15px}
+.bar{width:100%;text-align:left;display:grid;grid-template-columns:24px 64px 1fr auto 8px;align-items:center;gap:8px;padding:6px 0;font-size:15px}
 .bar .tr{height:10px;background:var(--bg);border-radius:6px;overflow:hidden}
 .bar .tr i{display:block;height:100%;background:var(--out);border-radius:6px}
 .bar.in .tr i{background:var(--in)}
-.bar span:last-child{font-weight:700;white-space:nowrap}
+.bar .v{font-weight:700;white-space:nowrap}.ch{font-style:normal;color:var(--mute)}
+.tab3{display:grid;grid-template-columns:repeat(3,1fr);background:#efe9de;border-radius:14px;padding:3px;margin-bottom:12px}
+.tab3 button{padding:9px 0;border-radius:11px;font-size:17px;font-weight:700;color:var(--mute)}
+.tab3 button.on{background:var(--pri);color:#fff}
+.mh button.mt{width:auto;padding:0 12px;font-size:17px;font-weight:700;color:var(--ink)}
+.dayh{width:100%;text-align:left;flex-wrap:wrap}.dayh span{white-space:nowrap}.dayh span+span{margin-left:auto}.dayh+.rec{border-top:0}
+.row-go+.row-go{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.net{text-align:center;font-size:15px;color:var(--mute);margin-top:10px}.net b{color:var(--ink)}
+.rk{font-size:15px;font-weight:800;color:var(--mute);width:26px;text-align:center;flex:none}
+.rec.top1 .rk{color:var(--out)}
 .accline{display:flex;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
 .accline span{background:var(--bg);border-radius:10px;padding:4px 8px}
 .accline b{color:var(--ink)}
@@ -143,10 +152,11 @@ textarea{width:100%;height:90px;margin-top:10px;border:1px solid var(--line);bor
 .pq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .pq button{background:var(--bg);border-radius:12px;padding:10px 0;font-size:16px;font-weight:600;color:var(--pri)}
 /* year */
-.mrow{display:grid;grid-template-columns:38px 1fr 86px;align-items:center;gap:8px;padding:5px 0;font-size:15px}
+.mrow{width:100%;text-align:left;border-top:1px solid var(--line);display:grid;grid-template-columns:38px 1fr 8px;align-items:center;gap:8px;padding:5px 0;font-size:15px}
 .mrow .tr{height:12px;background:var(--bg);border-radius:6px;overflow:hidden}
 .mrow .tr i{display:block;height:100%;background:var(--out);border-radius:6px}
-.mrow span:last-child{text-align:right;font-weight:700}
+.mrow .v{text-align:right;font-weight:700;min-width:72px}.mrow small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:3px}
+.ml{display:grid;grid-template-columns:1fr 92px;align-items:center;gap:8px;padding:2px 0}.ml.in .tr i{background:var(--in)}
 .mrow.cur{font-weight:700}
 .back{font-size:16px;color:var(--pri);font-weight:600}
 </style></head><body>
@@ -156,10 +166,18 @@ textarea{width:100%;height:90px;margin-top:10px;border:1px solid var(--line);bor
 <script>
 const ACC=[['wx','微信','微'],['zfb','支付宝','支'],['yhk','银行卡','卡'],['xyk','招商信用卡','招']];
 const CC='xyk',CASH=ACC.filter(a=>a[0]!==CC);
-const DOUT=[['进货','👗'],['餐饮','🍜'],['买菜','🥬'],['生活用品','🧻'],['化妆品','💄'],['衣服','👕'],['家里水电','💡'],['交通','🚌'],['话费','📱'],['贷款','🏠'],['保险','🛡️'],['机票','✈️'],['酒店','🏨'],['顺风车','🚗'],['压岁钱','🧧'],['借米','🤝'],['房租','🔑'],['希蓝电费','⚡'],['其他','📦']];
+/* 记支出时按这个顺序显示，每行 4 个 */
+const DOUT=[['进货','👗'],['快递费','🚚'],['改裤腿','👖'],['其他','📦'],
+ ['外卖','🛵'],['餐饮','🍜'],['买菜','🥬'],['生活用品','🧻'],
+ ['交通','🚌'],['顺风车','🚗'],['机票','✈️'],['酒店','🏨'],
+ ['话费','📱'],['家里水电','💡'],['希蓝电费','⚡'],['鲜花','💐'],
+ ['元宝','🐣'],['欣宝','🧸'],['老友','🫶'],['老爸','👴'],
+ ['基金','📈'],['化妆品','💄'],['衣服','👕'],['借米','🤝'],
+ ['保险','🛡️'],['房租','🔑'],['丝路','🐪'],['压岁钱','🧧'],
+ ['贷款','🏠']];
 const DIN=[['希蓝店','👗'],['退休金','💰'],['转账','💸'],['其他','📦']];
 const DEF={ver:1,init:{wx:0,zfb:0,yhk:0,xyk:0},recs:[],cout:[],cin:[],lastAcc:'wx'};
-let ncE=null,S=JSON.parse(JSON.stringify(DEF)),db=null,ym=null,yy=null,nf=null,wd=null,pickM=null,calCtx='top',flt='all';
+let ncE=null,S=JSON.parse(JSON.stringify(DEF)),db=null,ym=null,yy=null,nf=null,wd=null,pickM=null,calCtx='top',flt='all',csort='amt',df='all';
 const WD=()=>wd||today();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -172,7 +190,9 @@ const dLabel=s=>{const t=pd(s);return `${t.getMonth()+1}月${t.getDate()}日 周
 const r2=n=>Math.round(n*100)/100;
 const money=n=>(n<0?'-':'')+'¥'+r2(Math.abs(n)).toLocaleString('zh-CN',{maximumFractionDigits:2});
 const sum=L=>L.reduce((s,r)=>s+r.a,0);
-const catsOf=t=>t==='out'?[...DOUT,...S.cout]:[...DIN,...S.cin];
+/* 自己加过的同名分类：放到固定位置，图标用自己选的，不重复显示 */
+const baseOf=t=>t==='out'?DOUT:DIN,ownOf=t=>(t==='out'?S.cout:S.cin).filter(x=>!baseOf(t).some(b=>b[0]===x[0]));
+const catsOf=t=>[...baseOf(t).map(b=>(t==='out'?S.cout:S.cin).find(x=>x[0]===b[0])||b),...ownOf(t)];
 const POOL=['🍎','🎁','💊','🏥','🐶','📚','✂️','☕','🍰','🚕','⛽','🎓','💇','🧸','🌸','🧾','🍼','🎬','🎮','🧴','🪴','🐟','🥚','🍉','🧹','🎂','🏖️','🚇'];
 const OLD={'信用卡':'💳','水电':'💡','工资':'💰','红包':'🧧','利息':'🏦'};
 const hashE=c=>{let h=0;for(const ch of c)h=(h*31+ch.codePointAt(0))>>>0;return POOL[h%POOL.length]};
@@ -194,13 +214,51 @@ function save(){try{if(db)db.transaction('kv','readwrite').objectStore('kv').put
 const curYM=()=>ym||today().slice(0,7);
 const ymLabel=m=>{const[y,mm]=m.split('-');return `${y}年${+mm}月`};
 const shiftYM=(m,n)=>{const[y,mm]=m.split('-').map(Number);const d=new Date(y,mm-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
-function catBars(L,t){const g={};L.forEach(r=>g[r.cat]=(g[r.cat]||0)+r.a);const E=Object.entries(g).sort((a,b)=>b[1]-a[1]);if(!E.length)return `<div class="empty">还没有${t==='out'?'支出':'收入'}</div>`;const mx=E[0][1];
- return E.map(([c,v])=>`<div class="bar ${t==='in'?'in':''}"><span>${emoOf(t,c)}</span><span>${esc(c)}</span><div class="tr"><i style="width:${Math.max(3,v/mx*100)}%"></i></div><span>${money(v)}</span></div>`).join('')}
+/* 页面跳转：记住滚动位置，返回时回到原处 */
+const urlOf=h=>location.pathname+location.search+h;
+function go(h,rep){const st=history.state||{};if(rep)history.replaceState(st,'',urlOf(h));else{history.replaceState({...st,y:scrollY},'');history.pushState({n:(st.n||0)+1},'',urlOf(h))}render();if(!rep)scrollTo(0,0)}
+function back(){if((history.state||{}).n>0)history.back();else go('',true)}
+const lastD=(p,L)=>L.filter(r=>r.d.startsWith(p)).reduce((m,r)=>r.d>m?r.d:m,'');
+function catBars(L,t,p){const g={};L.forEach(r=>g[r.cat]=(g[r.cat]||0)+r.a);const E=Object.entries(g).sort((a,b)=>b[1]-a[1]);if(!E.length)return `<div class="empty">还没有${t==='out'?'支出':'收入'}</div>`;const mx=E[0][1];
+ return E.map(([c,v])=>`<button class="bar ${t==='in'?'in':''}" data-cg="${t}|${p}|${esc(c)}"><span>${emoOf(t,c)}</span><span>${esc(c)}</span><div class="tr"><i style="width:${Math.max(3,v/mx*100)}%"></i></div><span class="v">${money(v)}</span><i class="ch">›</i></button>`).join('')}
 function accLine(L,t){return `<div class="accline">${ACC.map(([k,n])=>{const v=sum(L.filter(r=>r.acc===k&&r.t===t));return `<span>${n} <b>${money(v)}</b></span>`}).join('')}</div>`}
-function recList(L){if(!L.length)return `<div class="empty">这个月还没记账，点上面的按钮开始</div>`;
+const recRow=r=>r.t==='tr'?trRow(r,`<span class="amt">${money(r.a)}</span>`):`<button class="rec" data-ed="${r.id}"><span class="e">${emoOf(r.t,r.cat)}</span><div><b>${esc(r.cat)}</b><small>${accN(r.acc)}${r.note?' · '+esc(r.note):''}</small></div><span class="amt ${r.t==='out'?'cout':'cin'}">${r.t==='out'?'−':'+'}${money(r.a)}</span></button>`;
+function recList(L){if(!L.length)return `<div class="empty">这个月没有记录</div>`;
  const g={};L.forEach(r=>(g[r.d]=g[r.d]||[]).push(r));
  return Object.keys(g).sort().reverse().map(d=>{const R=g[d].sort((a,b)=>b.ts-a.ts),o=sum(R.filter(r=>r.t==='out')),i=sum(R.filter(r=>r.t==='in'));
-  return `<div class="dayh"><span>${d===today()?'今天 · ':''}${dLabel(d)}</span><span>${o?'支出 '+money(o):''}${o&&i?' · ':''}${i?'收入 '+money(i):''}</span></div>`+R.map(r=>r.t==='tr'?trRow(r,`<span class="amt">${money(r.a)}</span>`):`<button class="rec" data-ed="${r.id}"><span class="e">${emoOf(r.t,r.cat)}</span><div><b>${esc(r.cat)}</b><small>${accN(r.acc)}${r.note?' · '+esc(r.note):''}</small></div><span class="amt ${r.t==='out'?'cout':'cin'}">${r.t==='out'?'−':'+'}${money(r.a)}</span></button>`).join('')}).join('')}
+  return `<button class="dayh" data-day="${d}"><span>${d===today()?'今天 · ':''}${dLabel(d)}</span><span>${o?'支出 '+money(o):''}${o&&i?' · ':''}${i?'收入 '+money(i):''} ›</span></button>`+R.map(recRow).join('')}).join('')}
+/* 日 / 月 / 年 明细：三页顺序一样，切换 → 支出 → 收入 → 明细。df 是当前看的：all / out / in */
+const dfBar=()=>`<div class="flt" style="margin:10px 0 0">${[['all','全部'],['out','支出'],['in','收入']].map(([f,n])=>`<button data-df="${f}" class="${f===df?'on':''}">${n}</button>`).join('')}</div>`;
+const dfL=R=>df==='all'?R:R.filter(r=>r.t===df);
+const secT=(n,h)=>`<div class="card"><div class="sec" style="margin-top:0">${n}</div>${h}</div>`;
+const catCards=(O,I,p,acc)=>[['out','支出',O,'从哪里花的'],['in','收入',I,'收入到哪里']].map(([t,n,L,a])=>df===t||(df==='all'&&L.length)?secT(n,catBars(L,t,p)+(acc&&L.length?`<div class="sec">${a}</div>${accLine(L,t)}`:'')):'').join('');
+const tabs=(k,p)=>`<div class="top"><button class="back" data-act="back">‹ 返回</button><b>${{d:'每日',m:'每月',y:'全年'}[k]}明细</b><span style="width:56px"></span></div><div class="tab3">${[['d','日'],['m','月'],['y','年']].map(([x,n])=>`<button data-tab="${x}|${p}" class="${x===k?'on':''}">${n}</button>`).join('')}</div>`;
+function goTab(k,p){const t=today();
+ if(k==='d'){const d=p.length===10?p:t.startsWith(p)?t:lastD(p,S.recs)||(p.length===7?p+'-01':p+'-12-01');go('#day/'+d,true)}
+ else if(k==='m'){const m=p.length>=7?p.slice(0,7):t.startsWith(p)?t.slice(0,7):(lastD(p,S.recs)||p+'-12').slice(0,7);ym=m===t.slice(0,7)?null:m;go('#list',true)}
+ else{yy=p.slice(0,4);go('#year',true)}}
+function day(d){
+ const R=S.recs.filter(r=>r.d===d).sort((a,b)=>b.ts-a.ts),O=R.filter(r=>r.t==='out'),I=R.filter(r=>r.t==='in');
+ $('#app').innerHTML=tabs('d',d)+`<div class="card"><div class="mh"><button data-act="pday">‹</button><button class="mt" data-act="pickday">${d===today()?'今天 ':''}${d.slice(0,4)===today().slice(0,4)?'':d.slice(0,4)+'年'}${dLabel(d)} ▾</button><button data-act="nday" ${d>=today()?'disabled':''}>›</button></div>
+  <div class="three"><div><small>记了</small><b>${R.length} 笔</b></div><div><small>支出</small><b class="cout">${money(sum(O))}</b></div><div><small>收入</small><b class="cin">${money(sum(I))}</b></div></div>${dfBar()}</div>
+ ${catCards(O,I,d)}
+ ${secT('明细',dfL(R).map(recRow).join('')||'<div class="empty">这一天没有记录</div>')}
+ <div class="foot">点一笔可以修改或删除</div>`}
+/* 某个类别的明细 */
+const catHash=(t,p,c)=>`#cat/${t}/${p}/${encodeURIComponent(c)}`;
+function shiftP(p,n){if(p.length===4)return String(+p+n);if(p.length===7)return shiftYM(p,n);const x=pd(p);x.setDate(x.getDate()+n);return ds(x)}
+function catPage(t,p,c){
+ const P=S.recs.filter(r=>r.t===t&&r.d.startsWith(p)),R=P.filter(r=>r.cat===c),tot=sum(R),all=sum(P),out=t==='out',now=today().slice(0,p.length);
+ R.sort((a,b)=>csort==='amt'&&b.a!==a.a?b.a-a.a:a.d!==b.d?(a.d<b.d?1:-1):b.ts-a.ts);
+ const lab=p.length===4?p+'年':p.length===7?ymLabel(p):p.slice(0,4)+'年'+dLabel(p);
+ $('#app').innerHTML=`<div class="top"><button class="back" data-act="back">‹ 返回</button><b>${emoOf(t,c)} ${esc(c)}${out?'支出':'收入'}</b><span style="width:56px"></span></div>
+ <div class="tab3">${[[10,'日'],[7,'月'],[4,'年']].map(([n,l])=>`<button data-cp="${n}" class="${p.length===n?'on':''}">${l}</button>`).join('')}</div>
+ <div class="card"><div class="mh"><button data-cn="-1">‹</button><b>${lab}</b><button data-cn="1" ${p>=now?'disabled':''}>›</button></div>
+  <div class="three"><div><small>一共</small><b class="${out?'cout':'cin'}">${money(tot)}</b></div><div><small>笔数</small><b>${R.length} 笔</b></div><div><small>占${out?'支出':'收入'}</small><b>${all?Math.round(tot/all*1000)/10:0}%</b></div></div></div>
+ <div class="card"><div class="flt" style="grid-template-columns:1fr 1fr">${[['amt','从多到少'],['date','按日期']].map(([k,n])=>`<button data-cs="${k}" class="${k===csort?'on':''}">${n}</button>`).join('')}</div>
+ ${R.map((r,i)=>`<button class="rec ${csort==='amt'&&i===0&&R.length>1?'top1':''}" data-ed="${r.id}">${csort==='amt'?`<span class="rk">${i+1}</span>`:''}<div><b>${esc(r.note||c)}</b><small>${dLabel(r.d)} · ${accN(r.acc)}</small></div><span class="amt ${out?'cout':'cin'}">${out?'−':'+'}${money(r.a)}</span></button>`).join('')||'<div class="empty">这段时间没有记录</div>'}</div>
+ <div class="foot">点一笔可以修改或删除</div>`}
+const catArg=()=>{const[,t,p,c]=location.hash.split('/');return[t,p,decodeURIComponent(c)]};
 const trRow=(r,amt)=>`<button class="rec" data-ed="${r.id}"><span class="e">💳</span><div><b>还${accN(CC)}</b><small>${accN(r.from)} → ${accN(r.to)}${r.note?' · '+esc(r.note):''}</small></div>${amt}</button>`;
 /* 对账 */
 function acct(k){
@@ -214,7 +272,7 @@ function acct(k){
  const V=flt==='all'?R:by(flt),g={};V.forEach(r=>(g[r.d]=g[r.d]||[]).push(r));
  const amt=r=>{const e=eff(r,k);return `<span class="amt ${e<0?'cout':'cin'}">${e<0?'−':'+'}${money(Math.abs(e))}<small>${cc?'':'余额 '}${balT(k,after[r.id])}</small></span>`};
  const rows=Object.keys(g).sort().reverse().map(d=>`<div class="dayh"><span>${d===today()?'今天 · ':''}${dLabel(d)}</span></div>`+g[d].slice().reverse().map(r=>r.t==='tr'?trRow(r,amt(r)):`<button class="rec" data-ed="${r.id}"><span class="e">${emoOf(r.t,r.cat)}</span><div><b>${esc(r.cat)}</b><small>${r.t==='out'?'支出':'收入'}${r.note?' · '+esc(r.note):''}</small></div>${amt(r)}</button>`).join('')).join('');
- $('#app').innerHTML=`<div class="top"><button class="back" data-act="home">‹ 返回</button><b class="tl">${dot(k)}${accN(k)}对账</b><span style="width:56px"></span></div>
+ $('#app').innerHTML=`<div class="top"><button class="back" data-act="back">‹ 返回</button><b class="tl">${dot(k)}${accN(k)}对账</b><span style="width:56px"></span></div>
  <div class="card"><div class="mh"><button data-act="pm">‹</button><b>${ymLabel(m)}</b><button data-act="nm" ${isCur?'disabled':''}>›</button></div>
   <div class="rl"><span>月初${cc?'':'余额'}</span><b>${balT(k,open)}</b></div>
   <div class="rl"><span>支出</span><b class="cout">−${money(o)}</b></div>
@@ -230,31 +288,37 @@ function home(){
   <div class="accs">${ACC.map(([k,n])=>`<button class="acc" data-go="${k}"><span class="n">${dot(k)}${n}<i>对账 ›</i></span><b class="${k===CC&&bal(k)<0?'cout':''}">${balT(k,bal(k))}</b></button>`).join('')}</div></div>
  <div class="acts"><button class="b-out" data-new="out">－ 记支出</button><button class="b-in" data-new="in">＋ 记收入</button><button class="b-tr" data-act="newtr">💳 还${accN(CC)}</button></div>
  <div class="card"><div class="mh"><button data-act="pm">‹</button><b>${ymLabel(m)}${isCur?'':''}</b><button data-act="nm" ${isCur?'disabled':''}>›</button></div>
-  <div class="three"><div><small>收入</small><b class="cin">${money(i)}</b></div><div><small>支出</small><b class="cout">${money(o)}</b></div><div><small>余额</small><b>${money(i-o)}</b></div></div>
-  <div class="sec">这个月每样花了多少</div>${catBars(O,'out')}
+  <div class="three"><div><small>收入</small><b class="cin">${money(i)}</b></div><div><small>支出</small><b class="cout">${money(o)}</b></div><div><small>本月结余</small><b>${money(i-o)}</b></div></div>
+  <div class="sec">这个月每样花了多少</div>${catBars(O,'out',m)}
   <div class="sec">从哪里花的</div>${accLine(R,'out')}
-  ${I.length?`<div class="sec">收入到哪里</div>${accLine(R,'in')}`:''}</div>
- <div class="card"><button class="row-go" data-act="year"><span class="e">📊</span><div><b>年汇总</b><small>${m.slice(0,4)}年一共花了 ${money(sum(S.recs.filter(r=>r.t==='out'&&r.d.startsWith(m.slice(0,4)))))}</small></div><i>›</i></button></div>
- <div class="card"><button class="row-go" data-act="list"><span class="e">📝</span><div><b>每月明细</b><small>${ymLabel(m)}一共记了 ${R.length} 笔</small></div><i>›</i></button></div>
+  ${I.length?`<div class="sec">这个月每样收入多少</div>${catBars(I,'in',m)}<div class="sec">收入到哪里</div>${accLine(R,'in')}`:''}</div>
+ <div class="card"><button class="row-go" data-day="${WD()}"><span class="e">📅</span><div><b>每日明细</b><small>${WD()===today()?'今天':dLabel(WD())}花了 ${money(sum(S.recs.filter(r=>r.t==='out'&&r.d===WD())))}</small></div><i>›</i></button>
+ <button class="row-go" data-act="list"><span class="e">📝</span><div><b>每月明细</b><small>${ymLabel(m)}一共记了 ${R.length} 笔</small></div><i>›</i></button>
+ <button class="row-go" data-act="year"><span class="e">📊</span><div><b>全年明细</b><small>${m.slice(0,4)}年一共花了 ${money(sum(S.recs.filter(r=>r.t==='out'&&r.d.startsWith(m.slice(0,4)))))}</small></div><i>›</i></button></div>
  <div class="foot"><button data-act="bk">备份 / 换手机</button></div>`}
 function list(){
  const m=curYM(),R=S.recs.filter(r=>r.d.startsWith(m)),o=sum(R.filter(r=>r.t==='out')),i=sum(R.filter(r=>r.t==='in')),isCur=m===today().slice(0,7);
- $('#app').innerHTML=`<div class="top"><button class="back" data-act="home">‹ 返回</button><b>每月明细</b><span style="width:56px"></span></div>
+ const O=R.filter(r=>r.t==='out'),I=R.filter(r=>r.t==='in');
+ $('#app').innerHTML=tabs('m',m)+`
  <div class="card"><div class="mh"><button data-act="pm">‹</button><b>${ymLabel(m)}</b><button data-act="nm" ${isCur?'disabled':''}>›</button></div>
-  <div class="three"><div><small>收入</small><b class="cin">${money(i)}</b></div><div><small>支出</small><b class="cout">${money(o)}</b></div><div><small>余额</small><b>${money(i-o)}</b></div></div></div>
- <div class="card">${recList(R)}</div>
- <div class="foot">点一笔可以修改或删除</div>`}
+  <div class="three"><div><small>记了</small><b>${R.length} 笔</b></div><div><small>支出</small><b class="cout">${money(o)}</b></div><div><small>收入</small><b class="cin">${money(i)}</b></div></div>${dfBar()}<div class="net">本月结余 <b>${money(i-o)}</b></div></div>
+ ${catCards(O,I,m)}
+ ${secT('明细',recList(dfL(R)))}
+ <div class="foot">点日期看那一天，点一笔可以修改或删除</div>`}
 function year(){
  const y=yy||today().slice(0,4),R=S.recs.filter(r=>r.d.startsWith(y)),O=R.filter(r=>r.t==='out'),I=R.filter(r=>r.t==='in'),o=sum(O),i=sum(I);
  const ms=[...Array(12)].map((_,k)=>{const p=y+'-'+pad(k+1);return[k+1,sum(O.filter(r=>r.d.startsWith(p))),sum(I.filter(r=>r.d.startsWith(p)))]});
- const mx=Math.max(1,...ms.map(x=>x[1])),cy=y===today().slice(0,4),cm=new Date().getMonth()+1;
- $('#app').innerHTML=`<div class="top"><button class="back" data-act="home">‹ 返回</button><b>年汇总</b><span style="width:56px"></span></div>
+ const mx=Math.max(1,...ms.map(x=>Math.max(df==='in'?0:x[1],df==='out'?0:x[2]))),cy=y===today().slice(0,4),cm=new Date().getMonth()+1;
+ $('#app').innerHTML=tabs('y',y)+`
  <div class="card"><div class="mh"><button data-act="py">‹</button><b>${y}年</b><button data-act="ny" ${cy?'disabled':''}>›</button></div>
-  <div class="three"><div><small>收入</small><b class="cin">${money(i)}</b></div><div><small>支出</small><b class="cout">${money(o)}</b></div><div><small>余额</small><b>${money(i-o)}</b></div></div></div>
- <div class="card"><div class="sec" style="margin-top:0">每个月花了多少</div>${ms.filter(x=>!cy||x[0]<=cm).map(([k,v])=>`<div class="mrow ${cy&&k===cm?'cur':''}"><span>${k}月</span><div class="tr"><i style="width:${v?Math.max(3,v/mx*100):0}%"></i></div><span>${money(v)}</span></div>`).join('')}</div>
- <div class="card"><div class="sec" style="margin-top:0">全年每样花了多少</div>${catBars(O,'out')}<div class="sec">从哪里花的</div>${accLine(R,'out')}</div>
- ${I.length?`<div class="card"><div class="sec" style="margin-top:0">全年收入</div>${catBars(I,'in')}<div class="sec">收入到哪里</div>${accLine(R,'in')}</div>`:''}`}
-function render(){const h=location.hash.slice(5);if(location.hash.startsWith('#acc-')&&ACC.some(a=>a[0]===h)){acct(h);return}(location.hash==='#year'?year:location.hash==='#list'?list:home)();}
+  <div class="three"><div><small>记了</small><b>${R.length} 笔</b></div><div><small>支出</small><b class="cout">${money(o)}</b></div><div><small>收入</small><b class="cin">${money(i)}</b></div></div>${dfBar()}<div class="net">全年结余 <b>${money(i-o)}</b></div></div>
+ ${catCards(O,I,y,1)}
+ ${secT('明细（点月份进去看）',ms.filter(x=>!cy||x[0]<=cm).map(([k,v,n])=>{const B=[['out',v],['in',n]].filter(x=>df==='all'?x[1]:x[0]===df&&x[1]);return `<button class="mrow ${cy&&k===cm?'cur':''}" data-gm="${y}-${pad(k)}"><span>${k}月</span><div>${B.map(([t,a])=>`<div class="ml ${t}"><div class="tr"><i style="width:${Math.max(3,a/mx*100)}%"></i></div><span class="v ${t==='out'?'cout':'cin'}">${t==='out'?'−':'+'}${money(a)}</span></div>`).join('')||'<small style="margin:0">没有记录</small>'}</div><i class="ch">›</i></button>`}).join(''))}`}
+
+function render(){const h=location.hash.slice(5);if(location.hash.startsWith('#acc-')&&ACC.some(a=>a[0]===h)){acct(h);return}
+ if(/^#day\/\d{4}-\d\d-\d\d$/.test(location.hash)){day(location.hash.slice(5));return}
+ if(/^#cat\/(in|out)\/[\d-]+\/./.test(location.hash)){catPage(...catArg());return}
+ (location.hash==='#year'?year:location.hash==='#list'?list:home)();}
 function calHTML(sel){const t=new Date(),tk=today();pickM=pickM||new Date(+sel.slice(0,4),+sel.slice(5,7)-1,1);const y=pickM.getFullYear(),m=pickM.getMonth(),f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),has=new Set(S.recs.map(r=>r.d));let c='';for(let i=0;i<f;i++)c+='<span></span>';
  for(let d=1;d<=n;d++){const k=ds(new Date(y,m,d));c+=`<button data-pk="${k}" class="${k===sel?'on':''}${k===tk?' td':''}${has.has(k)?' has':''}" ${k>tk?'disabled':''}>${d}</button>`}
  const ago=n=>{const x=new Date();x.setDate(x.getDate()-n);return ds(x)};
@@ -294,7 +358,7 @@ function openTr(r){
 function openSet(){openSheet(head('设置')+`<div class="lab">现在每个账户里有多少钱</div><p class="small" style="margin-bottom:8px">第一次用的时候，看一下微信、支付宝、银行卡里各有多少钱，填进来。招商信用卡填现在一共欠多少，不用加负号。以后对不上了，也可以在这里改。</p>
  ${ACC.map(([k,n])=>`<div class="setrow"><span>${dot(k)}${n}${k===CC?'欠款':''}</span><input data-bal="${k}" inputmode="decimal" value="${k===CC?(-bal(k)||0):bal(k)}"></div>`).join('')}
  <button class="btn" data-act="savebal">保存余额</button>
- ${S.cout.length||S.cin.length?`<div class="lab" style="margin-top:16px">自己加的分类（点一下删除）</div><div class="tagl">${S.cout.map(([c,e])=>`<button data-delc="out|${esc(c)}">${e} ${esc(c)}<i>×</i></button>`).join('')}${S.cin.map(([c,e])=>`<button data-delc="in|${esc(c)}">${e} ${esc(c)}（收入）<i>×</i></button>`).join('')}</div>`:''}
+ ${ownOf('out').length||ownOf('in').length?`<div class="lab" style="margin-top:16px">自己加的分类（点一下删除）</div><div class="tagl">${ownOf('out').map(([c,e])=>`<button data-delc="out|${esc(c)}">${e} ${esc(c)}<i>×</i></button>`).join('')}${ownOf('in').map(([c,e])=>`<button data-delc="in|${esc(c)}">${e} ${esc(c)}（收入）<i>×</i></button>`).join('')}</div>`:''}
  <button class="btn ghost" data-act="bk" style="margin-top:14px">备份 / 换手机</button>`)}
 function importText(t){try{const d=JSON.parse(t);if(!d||!Array.isArray(d.recs))throw 0;S=Object.assign(JSON.parse(JSON.stringify(DEF)),d);save();closeSheet();render();toast('导入成功')}catch(e){toast('内容不对，没能导入')}}
 document.addEventListener('click',async e=>{
@@ -303,7 +367,16 @@ document.addEventListener('click',async e=>{
  if(d.x!=null){closeSheet();return}
  if(d.new){openRec(d.new);return}
  if(d.ed){const r=S.recs.find(x=>x.id===d.ed);if(r)(r.t==='tr'?openTr(r):openRec(null,r));return}
- if(d.go){flt='all';location.hash='acc-'+d.go;return}
+ if(d.df){df=d.df;render();return}
+ if(!location.hash&&(d.day||d.act==='list'||d.act==='year'))df='all';
+ if(d.go){flt='all';go('#acc-'+d.go);return}
+ if(d.day){go('#day/'+d.day);return}
+ if(d.tab){goTab(...d.tab.split('|'));return}
+ if(d.gm){ym=d.gm===today().slice(0,7)?null:d.gm;go('#list');return}
+ if(d.cg){const[ty,p,...c]=d.cg.split('|');csort='amt';go(catHash(ty,p,c.join('|')));return}
+ if(d.cs){csort=d.cs;render();return}
+ if(d.cn){const[ty,p,c]=catArg();go(catHash(ty,shiftP(p,+d.cn),c),true);return}
+ if(d.cp){const[ty,p,c]=catArg(),n=+d.cp;if(n!==p.length)go(catHash(ty,n<p.length?p.slice(0,n):(lastD(p,S.recs.filter(r=>r.t===ty&&r.cat===c))||(today().startsWith(p)?today():(p+'-12-01').slice(0,p.length===4?10:7)+(p.length===7?'-01':''))).slice(0,n),c),true);return}
  if(d.flt){flt=d.flt;render();return}
  if(d.fr){nf.from=d.fr;document.querySelectorAll('[data-fr]').forEach(b=>b.classList.toggle('on',b===t));return}
  if(d.t){setType(d.t);return}
@@ -311,17 +384,19 @@ document.addEventListener('click',async e=>{
  if(d.cat){nf.cat=d.cat;document.querySelectorAll('#cg [data-cat]').forEach(b=>b.classList.toggle('on',b===t));return}
  if(d.delc){const[ty,c]=d.delc.split('|'),k=ty==='out'?'cout':'cin';if(t.dataset.sure){S[k]=S[k].filter(x=>x[0]!==c);save();openSet();toast('已删除');}else{t.dataset.sure=1;t.innerHTML='再点一次删除';}return}
  if(d.ne){ncE=d.ne;document.querySelectorAll('[data-ne]').forEach(b=>b.classList.toggle('on',b===t));return}
- if(d.pm){pickM=new Date(pickM.getFullYear(),pickM.getMonth()+ +d.pm,1);const box=calCtx==='rec'?$('#rc'):$('#pk');box.innerHTML=calHTML(calCtx==='rec'?nf.d:WD());return}
- if(d.pk){if(calCtx==='rec'){nf.d=d.pk;$('#dr').innerHTML=dateRow();$('#rc').classList.add('hide')}else{wd=d.pk===today()?null:d.pk;ym=d.pk.slice(0,7)===today().slice(0,7)?null:d.pk.slice(0,7);closeSheet();if(location.hash)location.hash='';render();scrollTo(0,0)}return}
+ if(d.pm){pickM=new Date(pickM.getFullYear(),pickM.getMonth()+ +d.pm,1);const box=calCtx==='rec'?$('#rc'):$('#pk');box.innerHTML=calHTML(calCtx==='rec'?nf.d:calCtx==='day'?location.hash.slice(5):WD());return}
+ if(d.pk){if(calCtx==='rec'){nf.d=d.pk;$('#dr').innerHTML=dateRow();$('#rc').classList.add('hide')}else if(calCtx==='day'){closeSheet();go('#day/'+d.pk,true)}else{wd=d.pk===today()?null:d.pk;ym=d.pk.slice(0,7)===today().slice(0,7)?null:d.pk.slice(0,7);closeSheet();render();scrollTo(0,0)}return}
  const a=d.act;if(!a)return;
  if(a==='pickd'){calCtx='top';pickM=null;openSheet(head('选日期')+`<p class="small" style="margin-bottom:10px">选好以后，记账会默认记在这一天</p><div id="pk">${calHTML(WD())}</div>`);return}
+ if(a==='pickday'){calCtx='day';pickM=null;openSheet(head('看哪一天')+`<div id="pk">${calHTML(location.hash.slice(5))}</div>`);return}
+ if(a==='pday'||a==='nday'){go('#day/'+shiftP(location.hash.slice(5),a==='pday'?-1:1),true);return}
  if(a==='gotoday'){wd=null;ym=null;render();return}
  if(a==='recd'){calCtx='rec';pickM=null;const c=$('#rc');c.classList.toggle('hide');if(!c.classList.contains('hide'))c.innerHTML=calHTML(nf.d);return}
  if(a==='pm'){ym=shiftYM(curYM(),-1);render();return}
  if(a==='nm'){ym=shiftYM(curYM(),1);if(ym>today().slice(0,7))ym=null;render();return}
- if(a==='year'){yy=curYM().slice(0,4);location.hash='year';return}
- if(a==='home'){location.hash='';return}
- if(a==='list'){location.hash='list';return}
+ if(a==='year'){yy=curYM().slice(0,4);go('#year');return}
+ if(a==='back'){back();return}
+ if(a==='list'){go('#list');return}
  if(a==='py'){yy=String(+(yy||today().slice(0,4))-1);render();return}
  if(a==='ny'){yy=String(+(yy||today().slice(0,4))+1);render();return}
  if(a==='dp'||a==='dn'){const x=pd(nf.d);x.setDate(x.getDate()+(a==='dp'?-1:1));nf.d=ds(x);if(nf.d>today())nf.d=today();$('#dr').innerHTML=dateRow();if(!$('#rc').classList.contains('hide')){pickM=null;$('#rc').innerHTML=calHTML(nf.d)}return}
@@ -349,7 +424,8 @@ document.addEventListener('click',async e=>{
  if(a==='ps'){importText($('#bt').value);return}
 });
 $('#fj').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(f)});
-window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+history.scrollRestoration='manual';
+window.addEventListener('hashchange',()=>{render();scrollTo(0,(history.state||{}).y||0)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#sh').classList.contains('hide'))render()});
 (async()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}await idb();await load();fixEmo();render()})();
 </script></body></html>
